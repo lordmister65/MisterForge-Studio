@@ -57,3 +57,16 @@ Um workflow em `.github/workflows/build.yml` executa o build automaticamente em 
 Os instrumentos de piano e flauta utilizam, quando disponíveis, samples da coleção **FluidR3_GM** hospedada no projeto [midi-js-soundfonts de Benjamin Gleitzman](https://github.com/gleitz/midi-js-soundfonts). Os arquivos FluidR3_GM são disponibilizados sob **Creative Commons Attribution 3.0 (CC BY 3.0)**, conforme a documentação da fonte. Atribuição necessária em qualquer distribuição do produto com uso desses samples.
 
 O código de síntese de demonstração e o motor de edição são componentes independentes.
+
+
+## Correção de notas — atualização 0.5.1
+
+- Novas notas de piano e flauta agora duram no máximo aproximadamente 0,85 s e 0,95 s, respectivamente; a bateria tem duração máxima de 0,55 s.
+- Fim com envelope suave (fade-out de ~280 ms no piano/flauta e ~140 ms na bateria), evitando cortes abruptos.
+- As notas adicionadas entram **após o término da última nota da mesma faixa**, com base na posição atual dos clipes.
+- A mesma faixa é reutilizada quando você toca várias notas rapidamente.
+- Cliques em instrumentos são processados na ordem para evitar inversão quando a rede demora a carregar samples.
+- Ao pressionar Reproduzir, a prévia que estava tocando pelo instrumento é interrompida, evitando sons duplicados.
+- Essas correções valem para novas notas inseridas após atualizar o site. Atualize a página para testar.
+
+**Teste recomendado:** abra Instrumentos, clique Dó, Mi, Sol rapidamente; depois clique em Início e Reproduzir. Confira também arrastar uma nota para um tempo mais adiante e repetir a reprodução. A compilação e a audição real ainda precisam ser validadas no navegador.
