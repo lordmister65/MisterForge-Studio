@@ -1,4 +1,4 @@
-# MisterForge FX — versão 0.2
+# MisterForge FX — versão 0.3
 
 Editor web de efeitos sonoros com **React, TypeScript, Vite e Web Audio API**.
 
@@ -8,6 +8,8 @@ Editor web de efeitos sonoros com **React, TypeScript, Vite e Web Audio API**.
 - Gravação de áudio pelo microfone em HTTPS
 - Linha do tempo com faixas independentes e forma de onda
 - Ajustes de nome, posição inicial, volume, silenciar e excluir faixa
+- Recorte não destrutivo de início/fim de cada clipe
+- Duplicação de clipes na linha do tempo
 - Reprodução multifaixa sincronizada
 - Quatro atmosferas: tensão, terror, magia e ficção científica
 - Efeitos de filtro, distorção, eco e reverberação por atmosfera
@@ -47,7 +49,7 @@ Se o serviço foi criado via **Blueprint**, sincronize a configuração do Bluep
 
 ## Limitações da versão 0.2
 
-- Não há ainda arrastar clipes, cortar trechos ou automação por faixa.
+- Já há recorte não destrutivo das extremidades; ainda faltam divisão de clipes em pontos arbitrários, arrastar com o mouse e automação por faixa.
 - O efeito de atmosfera é compartilhado pela mixagem, e é aplicado na reprodução e na exportação.
 - O JSON exporta **apenas a organização**; mantenha seus arquivos de áudio originais.
 - Não há persistência do áudio entre recarregamentos.
