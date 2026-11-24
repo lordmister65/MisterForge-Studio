@@ -17,3 +17,55 @@
 .credits h3{font-size:14px;margin:12px 0 5px}
 .credits p{margin:5px 0}
 @media(max-width:560px){.instrumentSelectRow{grid-template-columns:1fr}.instrumentKeys.sampledKeyboard{display:flex}.instrumentTabs{max-height:160px}}
+
+
+/* Music composer — focused, beginner-friendly instrument workflow */
+.musicStudio{background:#131923}
+.musicContent{width:min(1450px,100%);margin:0 auto;padding:16px 16px 36px}
+.musicStudio .studiohead{padding:16px clamp(16px,3vw,42px)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.steps span{background:#232d3d;border:1px solid #35465c;border-radius:12px;padding:13px;color:#d7e1f3;font-size:13px}
+.steps b{display:inline-grid;place-items:center;background:#7854bc;border-radius:50%;width:23px;height:23px;margin-right:5px;color:white}
+.musicContent .instrumentPanel{margin:0 0 20px;background:#252c3a;border:1px solid #5c5576;box-shadow:0 6px 24px #0002}
+.composition{border:1px solid #3d4c63;border-radius:14px;background:#202937;overflow:hidden}
+.musicStudio .workspacehead{padding:20px 20px 12px}
+.musicStudio .workspacehead h2{font-size:21px}
+.musicStudio .workspacehead p{line-height:1.7;max-width:690px}
+.musicCount{background:#353c59;border-radius:30px;padding:8px 12px;font-size:12px;color:#e4d8ff;white-space:nowrap}
+.musicTransport{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#293548;border-top:1px solid #37465c;border-bottom:1px solid #43516a}
+.musicStatus{font-size:12px;color:#c4d1e6;flex:1;min-width:200px}
+.musicStudio .timelineScroll{margin:18px;max-height:55vh;min-height:180px}
+.musicStudio .laneRow{height:74px}
+.musicStudio .trackHeader,.musicStudio .laneControls{width:194px;min-width:194px}
+.musicStudio .laneControls{padding:8px}
+.musicStudio .laneTitle{min-height:30px;display:flex;align-items:center}
+.musicStudio .laneTitle strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.musicStudio .laneButtons{margin-top:4px}
+.deleteLane{border:0;background:#4d3847;color:#ffc8d6;font-size:22px;line-height:1;padding:1px 7px;flex:0 0 auto}
+.deleteLane:hover{background:#a23e5a}
+.musicStudio .laneCanvas{background-image:repeating-linear-gradient(90deg,transparent 0,transparent 111px,#52647b55 112px)}
+.musicNote{position:absolute;top:12px;height:51px;min-width:54px;border:1px solid #fff6;border-bottom:4px solid #0005;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:7px 8px;color:#161824;text-shadow:0 1px #fff2;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;box-shadow:0 3px 8px #0003;font-weight:750}
+.musicNote:active{cursor:grabbing;filter:brightness(1.1)}
+.musicNoteName{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.musicNoteDelete{font-size:20px;line-height:1;flex:0 0 auto;opacity:.75}
+.musicNote:hover .musicNoteDelete{opacity:1}
+.musicStudio .playHead{top:38px}
+.musicStudio .emptyStudio{padding:28px;min-height:118px}
+.musicStudio .emptyStudio strong{font-size:16px;color:#e0d0ff}
+.musicStudio .emptyStudio p{font-size:13px;line-height:1.6}
+.compositionHint{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 18px;color:#b9c9dc;font-size:12px}
+.laneContextMenu{position:fixed;z-index:1000;background:#27273b;border:1px solid #ab8bd5;border-radius:10px;padding:5px;box-shadow:0 14px 40px #0009}
+.laneContextMenu button{background:#553044;border:0;color:#ffdbe5;text-align:left}
+@media(max-width:730px){
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .musicContent{padding:10px}
+ .musicStudio .workspacehead{padding:14px}
+ .musicTransport{padding:10px;gap:6px}
+ .musicStudio .trackHeader,.musicStudio .laneControls{width:136px;min-width:136px}
+ .musicStudio .timelineGrid{min-width:0}
+ .musicStudio .timelineScroll{margin:9px}
+ .musicStudio .laneTitle strong{max-width:94px}
+ .musicStudio .playHead{display:none}
+ .musicStatus{min-width:100%}
+ .compositionHint{padding:0 12px 15px}
+}
