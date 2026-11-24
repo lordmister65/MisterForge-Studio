@@ -2,8 +2,8 @@ services:
   - type: web
     name: misterforge-fx
     runtime: static
-    buildCommand: mkdir -p public && cp index.html public/index.html
-    staticPublishPath: ./public
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
     autoDeployTrigger: commit
     headers:
       - path: /*
