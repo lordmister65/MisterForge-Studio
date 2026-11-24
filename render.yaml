@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: misterforge-fx
+    runtime: static
+    buildCommand: mkdir -p public && cp index.html public/index.html
+    staticPublishPath: ./public
+    autoDeployTrigger: commit
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
