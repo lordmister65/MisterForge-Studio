@@ -1,72 +1,46 @@
-# MisterForge FX — versão 0.5 (editor multifaixa)
+# MisterForge FX — biblioteca de instrumentos reais VSCO 2
 
-Editor web de áudio para criação de efeitos sonoros, usando React, TypeScript, Vite e Web Audio API.
+Editor de áudio gratuito desenvolvido com React, TypeScript, Vite e Web Audio API.
 
-## O que mudou
+## Instrumentos reais da VSCO 2 Community Edition
 
-- Interface organizada como um pequeno editor DAW, inspirada na disposição de faixas, régua, transporte e efeitos do Audacity, sem copiar seus elementos gráficos.
-- Cada faixa possui controles independentes de volume, silêncio (M) e solo (S).
-- Clipes podem ser arrastados para a direita e para a esquerda com o mouse, mantendo a organização vertical por faixa.
-- É possível clicar na régua para posicionar o cursor, usar zoom, dividir no cursor, duplicar, excluir e ajustar início/fim de um clipe.
-- Piano e flauta tentam carregar gravações reais das notas (C4 a C5) via biblioteca FluidR3_GM. Quando não há internet/amostra, usam síntese de demonstração.
-- Bateria com oito sons de percussão sintetizados (versão inicial).
-- Ao adicionar notas, o editor reutiliza a faixa do instrumento e insere as notas **em sequência** em vez de colocá-las todas no mesmo instante.
-- Mixagem, presets de atmosfera e exportação em WAV.
-- Gravação com redução de ruído e cancelamento de eco **do navegador**, quando disponíveis no dispositivo.
+A antiga seleção de piano, flauta e bateria sintetizada foi substituída por um catálogo de **50 instrumentos, articulações e peças de percussão** a partir de gravações acústicas reais da **VSCO 2 Community Edition** (CC0 1.0).
 
-## Como usar
+Inclui famílias de pianos, harpa, violinos, violas, violoncelos, contrabaixos, flauta, clarinete, oboé, fagote, flautim, trompete, trombone, trompa, tuba, glockenspiel, xilofone, marimba e diversas percussões acústicas.
 
-1. Abra o [site do MisterForge](https://misterforge-studio.onrender.com/).
-2. Clique em **Instrumentos** para tocar piano, flauta ou bateria.
-3. Mantenha ativa a opção **Adicionar notas em sequência automaticamente**.
-4. Clique em **Editor** e arraste um bloco de áudio na horizontal para mudar sua posição.
-5. Clique na régua de tempo e em **Dividir no cursor** para cortar um clipe em duas partes.
-6. Use os botões M/S para silenciar ou ouvir isoladamente uma faixa.
-7. Exporte seu projeto em WAV.
+- Catálogo com busca e filtros.
+- Teclado cromático, com sustenidos e várias oitavas, e botões de percussão.
+- Carregamento **sob demanda** de amostras WAV do repositório CC0.
+- Afinar notas intermediárias a partir da gravação real mais próxima (mudança de pitch); não equivale a ter uma gravação própria para cada nota.
+- Clipes inseridos na linha do tempo, mantidos em uma faixa por instrumento, com exportação WAV.
+- Em caso de indisponibilidade de download, informa erro ao usuário: **não substitui automaticamente por som sintetizado**.
 
-## Desenvolvimento
+As gravações não estão armazenadas inteiramente no repositório/site, porque têm vários gigabytes. Portanto, a reprodução dos instrumentos requer internet e disponibilidade do host externo. As 50 entradas são seleções musicais da coleção; **não são todos os 3.168 arquivos WAV do pacote integral**, e a edição Community não contém necessariamente todos os instrumentos da edição comercial.
 
-Requer Node.js 20 ou posterior.
+### Créditos e agradecimentos
 
-```sh
+Nosso agradecimento à **Versilian Studios**, às pessoas que gravaram os instrumentos, aos colaboradores e à comunidade que disponibilizou a biblioteca **VSCO 2 Community Edition**.
+
+- [VSCO 2 Community Edition — site oficial](https://versilian-studios.com/vsco-community/)
+- [Coleção aberta de WAVs VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)
+- [Licença CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
+
+A biblioteca indicada é publicada sob CC0: distribuição, modificações e uso comercial são permitidos sem pagamento e sem obrigação de atribuição. Agradecimentos foram incluídos voluntariamente na interface. Respeite quaisquer licenças de outros áudios que você importar manualmente.
+
+O editor é gratuito. As versões anteriores usavam amostras FluidR3_GM com atribuição CC BY 3.0, que **não fazem parte da nova biblioteca de instrumentos**.
+
+## Uso
+
+Abra [MisterForge FX](https://misterforge-studio.onrender.com/), vá em **Instrumentos**, procure um instrumento, toque uma nota e escolha se deseja adicioná-la à linha do tempo. Em **Editor**, você pode importar áudios, reorganizar clipes, ajustar volume, dividir faixas, aplicar atmosfera e exportar WAV.
+
+## Desenvolvimento e deploy
+
+```bash
 npm install
 npm run dev
 npm run build
 ```
 
-## Render
+Site estático no Render com publicação de `dist`; workflow `.github/workflows/build.yml` compila a branch `main`.
 
-O serviço segue como **Static Site** com os seguintes parâmetros:
-- Branch: `main`
-- Build Command: `npm install && npm run build`
-- Publish Directory: `dist`
-
-Um workflow em `.github/workflows/build.yml` executa o build automaticamente em commits na main.
-
-## Limitações atuais
-
-- O **layout de sessão em JSON não inclui áudio**, e não é possível reabrir uma sessão inteira a partir do JSON. Guarde os arquivos originais.
-- A qualidade dos samples depende da disponibilidade do serviço externo e do navegador. Caso não carreguem, há fallback sintético.
-- A bateria ainda é sintetizada, não um kit acústico gravado.
-- A remoção avançada de ruídos (por perfil espectral e/ou IA), o compressor/limitador por faixa e o salvamento completo são melhorias futuras.
-- Mover clipes entre faixas arrastando verticalmente ainda não foi implementado; a movimentação atual é horizontal, dentro da mesma faixa.
-- A compilação no Render e os testes em navegadores precisam ser validados após o deploy.
-
-## Atribuição dos samples
-
-Os instrumentos de piano e flauta utilizam, quando disponíveis, samples da coleção **FluidR3_GM** hospedada no projeto [midi-js-soundfonts de Benjamin Gleitzman](https://github.com/gleitz/midi-js-soundfonts). Os arquivos FluidR3_GM são disponibilizados sob **Creative Commons Attribution 3.0 (CC BY 3.0)**, conforme a documentação da fonte. Atribuição necessária em qualquer distribuição do produto com uso desses samples.
-
-O código de síntese de demonstração e o motor de edição são componentes independentes.
-
-
-## Correção de notas — atualização 0.5.1
-
-- Novas notas de piano e flauta agora duram no máximo aproximadamente 0,85 s e 0,95 s, respectivamente; a bateria tem duração máxima de 0,55 s.
-- Fim com envelope suave (fade-out de ~280 ms no piano/flauta e ~140 ms na bateria), evitando cortes abruptos.
-- As notas adicionadas entram **após o término da última nota da mesma faixa**, com base na posição atual dos clipes.
-- A mesma faixa é reutilizada quando você toca várias notas rapidamente.
-- Cliques em instrumentos são processados na ordem para evitar inversão quando a rede demora a carregar samples.
-- Ao pressionar Reproduzir, a prévia que estava tocando pelo instrumento é interrompida, evitando sons duplicados.
-- Essas correções valem para novas notas inseridas após atualizar o site. Atualize a página para testar.
-
-**Teste recomendado:** abra Instrumentos, clique Dó, Mi, Sol rapidamente; depois clique em Início e Reproduzir. Confira também arrastar uma nota para um tempo mais adiante e repetir a reprodução. A compilação e a audição real ainda precisam ser validadas no navegador.
+**Limitações:** layout JSON ainda não incorpora os áudios importados; sem salvamento completo, time stretching de alta qualidade ou efeitos de ruído por IA; gravações da VSCO são descarregadas via internet (WAV), e a qualidade do pitch varia conforme a distância da nota gravada. Teste o site no navegador após publicar.
