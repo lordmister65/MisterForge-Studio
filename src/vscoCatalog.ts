@@ -1750,3 +1750,241 @@ export const pitchedInstruments:SampleInstrument[]=[
   ]
  }
 ];
+
+export const percussionInstruments:SampleInstrument[] = [
+ {
+  "id": "perc0",
+  "name": "Bumbo",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/BDrumNewhit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc1",
+  "name": "Caixa",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Snare2-HitNS_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc2",
+  "name": "Prato",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/cymbal-crash1_mf_rr1.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc3",
+  "name": "Pandeiro",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Tamb1-Hit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc4",
+  "name": "Conga",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Conga-HitN_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc5",
+  "name": "Sino de vaca",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Cowbell1_Hit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc6",
+  "name": "Triângulo",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Triangle3-Hit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc7",
+  "name": "Claves",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Claves1_Hit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc8",
+  "name": "Sinos de trenó",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Sleighbells_Hit_v1_rr1_Mid.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc9",
+  "name": "Gongo",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/gongHit_mf.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc10",
+  "name": "Bigorna",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Anvil_Hit1_v1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc11",
+  "name": "Chocalho",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "VSCO 1 Percussion/varWood/Camo's Shaker/shake1.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc12",
+  "name": "Bongô agudo",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "VSCO 1 Percussion/drums/other/Bongos/HighBongo1.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc13",
+  "name": "Bongô grave",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "VSCO 1 Percussion/drums/other/Bongos/LowBongo1.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc14",
+  "name": "Tímpano",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Timpani/Timpani1_Hit_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc15",
+  "name": "Güiro",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Guiro-Fast_v1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc16",
+  "name": "Tambor de fenda",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/LogDrumHi_MedM_v1_rr1_Sum.wav"
+   }
+  ]
+ },
+ {
+  "id": "perc17",
+  "name": "Ratchet",
+  "category": "Percussão real",
+  "icon": "🥁",
+  "kind": "percussion",
+  "samples": [
+   {
+    "note": "C4",
+    "path": "Percussion/Ratchet1-Crank_v1_rr1_Sum.wav"
+   }
+  ]
+ }
+];
+export const allInstruments=[...pitchedInstruments,...percussionInstruments];
