@@ -2,71 +2,210 @@ import {useEffect,useRef,useState} from 'react'
 import Instruments from './Instruments'
 
 type Lane={id:string,name:string,volume:number,mute:boolean,solo:boolean,color:string}
-type Clip={id:string,laneId:string,name:string,buffer:AudioBuffer,start:number,from:number,to:number,gain:number}
-type Mood='limpo'|'tensao'|'terror'|'magia'|'ficcao'
-const colors=['#9c87ff','#72c6ec','#ef9dcc','#b0cc86','#efbb77']
-const presets:Record<Mood,{name:string,cutoff:number,drive:number,echo:number}>={limpo:{name:'Original',cutoff:20000,drive:0,echo:0},tensao:{name:'Tensão',cutoff:1500,drive:.15,echo:.16},terror:{name:'Terror',cutoff:2800,drive:.45,echo:.3},magia:{name:'Magia',cutoff:12000,drive:.08,echo:.42},ficcao:{name:'Ficção científica',cutoff:5500,drive:.32,echo:.48}}
+type Clip={id:string,laneId:string,name:string,buffer:AudioBuffer,start:number,gain:number}
+type ContextMenu={laneId:string,x:number,y:number}|null
+const colors=['#aa86f6','#63bad6','#eb9bbd','#9bc783','#e9bb6c','#86a8ff']
 const sec=(n:number)=>Math.max(0,n).toFixed(1)+'s'
-const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 const uid=()=>crypto.randomUUID()
-function save(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)}
-function wav(b:AudioBuffer){const channels=Math.min(2,b.numberOfChannels),length=b.length,arr=new ArrayBuffer(44+length*channels*2),v=new DataView(arr);let p=0;const txt=(s:string)=>{for(const c of s)v.setUint8(p++,c.charCodeAt(0))};const u16=(x:number)=>{v.setUint16(p,x,true);p+=2},u32=(x:number)=>{v.setUint32(p,x,true);p+=4};txt('RIFF');u32(arr.byteLength-8);txt('WAVEfmt ');u32(16);u16(1);u16(channels);u32(b.sampleRate);u32(b.sampleRate*channels*2);u16(channels*2);u16(16);txt('data');u32(arr.byteLength-44);for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const x=clamp(b.getChannelData(c)[i],-1,1);v.setInt16(p,x<0?x*32768:x*32767,true);p+=2}return new Blob([arr],{type:'audio/wav'})}
-function Wave({clip}:{clip:Clip}){const ref=useRef<HTMLCanvasElement>(null);useEffect(()=>{const canvas=ref.current;if(!canvas)return;const draw=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const ratio=window.devicePixelRatio||1;canvas.width=w*ratio;canvas.height=h*ratio;const g=canvas.getContext('2d');if(!g)return;g.scale(ratio,ratio);g.clearRect(0,0,w,h);const d=clip.buffer.getChannelData(0),lo=Math.floor(clip.from*clip.buffer.sampleRate),hi=Math.ceil(clip.to*clip.buffer.sampleRate),step=Math.max(1,Math.ceil((hi-lo)/w));g.beginPath();g.strokeStyle='#e6d9ff';g.lineWidth=1;for(let x=0;x<w;x++){let min=1,max=-1;for(let j=lo+x*step;j<Math.min(hi,lo+(x+1)*step);j+=Math.max(1,Math.floor(step/25))){min=Math.min(min,d[j]||0);max=Math.max(max,d[j]||0)}if(min>max)min=max=0;g.moveTo(x,(1-max)*h/2);g.lineTo(x,(1-min)*h/2)}g.stroke()};draw();const observer=new ResizeObserver(draw);observer.observe(canvas);return()=>observer.disconnect()},[clip]);return <canvas className="clipwave" ref={ref}/>}
-function curve(amount:number){const a=new Float32Array(2048),k=amount*30;for(let i=0;i<a.length;i++){const x=i*2/(a.length-1)-1;a[i]=(1+k)*x/(1+k*Math.abs(x))}return a}
-function playGraph(ctx:AudioContext|OfflineAudioContext,lanes:Lane[],clips:Clip[],mood:Mood,intensity:number,at:number):AudioBufferSourceNode[]{const cfg=presets[mood],power=intensity/100,filter=ctx.createBiquadFilter(),dist=ctx.createWaveShaper(),output=ctx.createGain();filter.type='lowpass';filter.frequency.value=20000-(20000-cfg.cutoff)*power;dist.curve=curve(cfg.drive*power);output.gain.value=.7;filter.connect(dist);dist.connect(output);output.connect(ctx.destination);if(cfg.echo*power>.01){const delay=ctx.createDelay(),feedback=ctx.createGain(),wet=ctx.createGain();delay.delayTime.value=.32;feedback.gain.value=cfg.echo*power*.55;wet.gain.value=cfg.echo*power*.4;dist.connect(delay);delay.connect(wet);wet.connect(output);delay.connect(feedback);feedback.connect(delay)}
- const solo=lanes.some(l=>l.solo&&!l.mute),sources:AudioBufferSourceNode[]=[];for(const clip of clips){const lane=lanes.find(l=>l.id===clip.laneId);if(!lane||lane.mute||(solo&&!lane.solo))continue;const relative=Math.max(0,at-clip.start),delay=Math.max(0,clip.start-at),from=clip.from+relative,left=clip.to-from;if(left<=.001)continue;const source=ctx.createBufferSource(),vol=ctx.createGain();source.buffer=clip.buffer;vol.gain.value=clip.gain*lane.volume;source.connect(vol);vol.connect(filter);source.start(delay,from,left);sources.push(source)}return sources}
-export default function App(){
- const [lanes,setLanes]=useState<Lane[]>([]),[clips,setClips]=useState<Clip[]>([]),[selected,setSelected]=useState<string|null>(null),[mood,setMood]=useState<Mood>('limpo'),[intensity,setIntensity]=useState(65),[cursor,setCursor]=useState(0),[zoom,setZoom]=useState(32),[playing,setPlaying]=useState(false),[recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Pronto para criar'),[mode,setMode]=useState<'editar'|'instrumentos'>('editar')
- const input=useRef<HTMLInputElement>(null),ctxRef=useRef<AudioContext|null>(null),sources=useRef<AudioBufferSourceNode[]>([]),frame=useRef(0),started=useRef(0),recorder=useRef<MediaRecorder|null>(null),nextNote=useRef(0),instrumentLaneIds=useRef<Map<string,string>>(new Map()),drag=useRef<{id:string,startX:number,original:number}|null>(null),latest=useRef({cursor:0})
- const total=Math.max(20,...clips.map(c=>c.start+c.to-c.from)),duration=Math.max(total,cursor+5),width=Math.max(850,Math.ceil(duration*zoom)),active=clips.find(c=>c.id===selected),rulerStep=zoom>=55?2:zoom>=28?5:10
- latest.current.cursor=cursor
- function stop(){sources.current.forEach(s=>{try{s.stop()}catch{}});sources.current=[];cancelAnimationFrame(frame.current);setPlaying(false)}
- function addLane(name:string,color=colors[lanes.length%colors.length]){const id=uid();setLanes(xs=>[...xs,{id,name,volume:1,mute:false,solo:false,color}]);return id}
- function insertBuffer(buffer:AudioBuffer,name:string,laneId?:string,at=0){const lid=laneId??addLane(name.replace(/\.[^.]+$/,'')),id=uid();setClips(xs=>[...xs,{id,laneId:lid,name,buffer,start:at,from:0,to:buffer.duration,gain:1}]);setSelected(id);return id}
- async function importAudio(files:FileList){try{const audio=ctxRef.current??new AudioContext();ctxRef.current=audio;for(const file of Array.from(files)){const buf=await audio.decodeAudioData(await file.arrayBuffer());insertBuffer(buf,file.name,undefined,cursor)}setMessage(files.length+' arquivo(s) importado(s)')}catch(e){setMessage('Não foi possível abrir um dos arquivos de áudio')}}
- function onInstrument(buffer:AudioBuffer,name:string,laneName:string){
-  // Keep one stable lane per instrument even for rapid consecutive key presses.
-  let id=instrumentLaneIds.current.get(laneName)
-  if(!id){id=lanes.find(l=>l.name===laneName)?.id??uid();instrumentLaneIds.current.set(laneName,id);if(!lanes.some(l=>l.id===id)){const fresh=id;setLanes(xs=>xs.some(l=>l.id===fresh)?xs:[...xs,{id:fresh,name:laneName,volume:1,mute:false,solo:false,color:colors[xs.length%colors.length]}])}}
-  const laneId=id
-  // Use the live clip list so the next note starts after the previous one ends,
-  // including notes that the user has moved manually on the timeline.
-  stop()
-  const clipId=uid()
-  setClips(cs=>{
-    const lastEnd=cs.reduce((end,c)=>c.laneId===laneId?Math.max(end,c.start+c.to-c.from):end,0)
-    const at=Math.max(latest.current.cursor,lastEnd)
-    nextNote.current=at+buffer.duration+.04
-    setMessage(name+' inserido em '+sec(at))
-    return [...cs,{id:clipId,laneId,name,buffer,start:at,from:0,to:buffer.duration,gain:1}]
-  })
-  setSelected(clipId)
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
+
+function save(blob:Blob,name:string){
+ const url=URL.createObjectURL(blob),link=document.createElement('a')
+ link.href=url;link.download=name;link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
- function changeClip(id:string,patch:Partial<Clip>){stop();setClips(cs=>cs.map(c=>c.id===id?{...c,...patch}:c))}
- function changeLane(id:string,patch:Partial<Lane>){stop();setLanes(xs=>xs.map(l=>l.id===id?{...l,...patch}:l))}
- function play(){if(playing){stop();return}if(!clips.length)return;window.dispatchEvent(new Event('misterforge:stop-preview'));const context=ctxRef.current??new AudioContext();ctxRef.current=context;void context.resume();const at=cursor>=total?0:cursor;started.current=context.currentTime-at;sources.current=playGraph(context,lanes,clips,mood,intensity,at);setPlaying(true);const tick=()=>{const t=context.currentTime-started.current;setCursor(Math.min(t,total));if(t>=total+1){stop();setCursor(0)}else frame.current=requestAnimationFrame(tick)};frame.current=requestAnimationFrame(tick)}
- function split(){if(!active)return;const local=cursor-active.start,remaining=active.to-active.from;if(local<=.03||local>=remaining-.03){setMessage('Posicione o cursor dentro do clipe para dividir');return}stop();const splitAt=active.from+local;setClips(cs=>cs.flatMap(c=>c.id===active.id?[{...c,to:splitAt},{...c,id:uid(),name:c.name+' · parte 2',start:cursor,from:splitAt}]:[c]));setMessage('Clipe dividido no cursor')}
- function duplicate(){if(!active)return;stop();setClips(cs=>[...cs,{...active,id:uid(),name:active.name+' (cópia)',start:active.start+active.to-active.from}])}
- function remove(){if(!active)return;stop();setClips(cs=>cs.filter(c=>c.id!==active.id));setSelected(null)}
- async function record(){if(recorder.current?.state==='recording'){recorder.current.stop();setRecording(false);return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}),chunks:Blob[]=[],r=new MediaRecorder(stream);recorder.current=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};r.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());try{const audio=ctxRef.current??new AudioContext();ctxRef.current=audio;const blob=new Blob(chunks,{type:r.mimeType}),buffer=await audio.decodeAudioData(await blob.arrayBuffer());insertBuffer(buffer,'Gravação',undefined,latest.current.cursor);setMessage('Gravação adicionada')}catch{setMessage('Formato de gravação não suportado')}recorder.current=null};r.start();setRecording(true);setMessage('Gravando microfone…')}catch{setMessage('Permita acesso ao microfone no navegador')}}
- async function exportAudio(){if(!clips.length||busy)return;window.dispatchEvent(new Event('misterforge:stop-preview'));stop();setBusy(true);setMessage('Exportando WAV…');try{const length=Math.ceil((total+2)*44100),offline=new OfflineAudioContext(2,length,44100);playGraph(offline,lanes,clips,mood,intensity,0);const b=await offline.startRendering();save(wav(b),'MisterForge-FX.wav');setMessage('WAV exportado')}catch(e){setMessage('Falha ao exportar WAV')}finally{setBusy(false)}}
- function saveSession(){const data={version:5,app:'MisterForge FX',notice:'Este JSON guarda a montagem; guarde também os áudios originais.',mood,intensity,lanes,clips:clips.map(({buffer,...rest})=>({...rest,duration:buffer.duration}))};save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'MisterForge-layout.json')}
- useEffect(()=>()=>{sources.current.forEach(s=>{try{s.stop()}catch{}});cancelAnimationFrame(frame.current)},[])
- useEffect(()=>{function move(e:PointerEvent){const d=drag.current;if(!d)return;const time=Math.max(0,d.original+(e.clientX-d.startX)/zoom);setClips(cs=>cs.map(c=>c.id===d.id?{...c,start:Math.round(time*20)/20}:c))}function up(){drag.current=null}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}},[zoom])
+function wav(b:AudioBuffer){
+ const channels=Math.min(2,b.numberOfChannels),length=b.length
+ const arr=new ArrayBuffer(44+length*channels*2),v=new DataView(arr)
+ let p=0
+ const txt=(s:string)=>{for(const c of s)v.setUint8(p++,c.charCodeAt(0))}
+ const u16=(x:number)=>{v.setUint16(p,x,true);p+=2}
+ const u32=(x:number)=>{v.setUint32(p,x,true);p+=4}
+ txt('RIFF');u32(arr.byteLength-8);txt('WAVEfmt ');u32(16);u16(1);u16(channels)
+ u32(b.sampleRate);u32(b.sampleRate*channels*2);u16(channels*2);u16(16)
+ txt('data');u32(arr.byteLength-44)
+ for(let i=0;i<length;i++)for(let c=0;c<channels;c++){
+  const x=clamp(b.getChannelData(c)[i],-1,1)
+  v.setInt16(p,x<0?x*32768:x*32767,true);p+=2
+ }
+ return new Blob([arr],{type:'audio/wav'})
+}
+function playGraph(ctx:AudioContext|OfflineAudioContext,lanes:Lane[],clips:Clip[],at:number){
+ const solo=lanes.some(l=>l.solo&&!l.mute),sources:AudioBufferSourceNode[]=[]
+ for(const clip of clips){
+  const lane=lanes.find(l=>l.id===clip.laneId)
+  if(!lane||lane.mute||(solo&&!lane.solo))continue
+  const offset=Math.max(0,at-clip.start)
+  const left=clip.buffer.duration-offset
+  if(left<=0)continue
+  const src=ctx.createBufferSource(),gain=ctx.createGain()
+  src.buffer=clip.buffer;gain.gain.value=clip.gain*lane.volume
+  src.connect(gain);gain.connect(ctx.destination)
+  src.start(Math.max(0,clip.start-at),offset,left)
+  sources.push(src)
+ }
+ return sources
+}
+export default function App(){
+ const [lanes,setLanes]=useState<Lane[]>([])
+ const [clips,setClips]=useState<Clip[]>([])
+ const [cursor,setCursor]=useState(0)
+ const [zoom,setZoom]=useState(56)
+ const [playing,setPlaying]=useState(false)
+ const [busy,setBusy]=useState(false)
+ const [message,setMessage]=useState('Escolha um instrumento e toque uma nota para começar.')
+ const [menu,setMenu]=useState<ContextMenu>(null)
+ const ctxRef=useRef<AudioContext|null>(null)
+ const sources=useRef<AudioBufferSourceNode[]>([])
+ const frame=useRef(0),started=useRef(0)
+ const laneIds=useRef<Map<string,string>>(new Map())
+ const cursorRef=useRef(0)
+ const drag=useRef<{id:string,x:number,original:number,moved:boolean}|null>(null)
+ const total=Math.max(0,...clips.map(c=>c.start+c.buffer.duration))
+ const duration=Math.max(12,total+3,cursor+3)
+ const width=Math.max(730,Math.ceil(duration*zoom))
+ const rulerStep=zoom>=65?2:zoom>=40?4:8
  const ruler=Array.from({length:Math.ceil(duration/rulerStep)+1},(_,i)=>i*rulerStep)
- return <div className="studio">
- <header className="studiohead"><div className="brand"><span className="brandmark">〽</span><div><strong>MisterForge <em>FX</em></strong><small>Estúdio de efeitos sonoros</small></div></div><div className="headtools"><button onClick={()=>setMode('editar')} className={mode==='editar'?'chosenTab':''}>Editor</button><button onClick={()=>setMode('instrumentos')} className={mode==='instrumentos'?'chosenTab':''}>Instrumentos</button><button onClick={saveSession} disabled={!clips.length}>Salvar layout</button><button className="primary" onClick={()=>void exportAudio()} disabled={!clips.length||busy}>{busy?'Exportando…':'Exportar WAV'}</button></div></header>
- <div className="commandbar"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Reproduzir'}</button><button onClick={()=>{stop();setCursor(0);nextNote.current=0}}>↶ Início</button><button className={recording?'recordActive':''} onClick={()=>void record()}>{recording?'■ Encerrar':'● Gravar'}</button><button onClick={()=>input.current?.click()}>＋ Importar áudio</button><input type="file" multiple accept="audio/*" ref={input} hidden onChange={e=>{if(e.target.files)void importAudio(e.target.files);e.currentTarget.value=''}}/><span className="timer">{sec(cursor)}</span><label className="zoom">Zoom <input type="range" min="12" max="110" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="status">{message}</span></div>
- <div className="daw">
- <aside className="effectrail"><h3>Laboratório de efeitos</h3><p>Transforme o áudio sem complicação.</p><label className="sideLabel">Atmosfera</label><div className="moodlist">{(Object.keys(presets) as Mood[]).map(m=><button key={m} className={m===mood?'selected':''} onClick={()=>{stop();setMood(m)}}>{presets[m].name}</button>)}</div><label className="sideLabel">Intensidade {intensity}%</label><input type="range" min="0" max="100" value={intensity} onChange={e=>{stop();setIntensity(+e.target.value)}}/><p className="hint">Efeitos de filtro, distorção e eco, ajustáveis por atmosfera.</p></aside>
- <main className="workarea">
- {mode==='instrumentos'&&<Instruments onNote={onInstrument}/>}
- <div className="workspacehead"><div><h2>Linha do tempo</h2><p>Arraste os clipes horizontalmente. Notas entram na sequência, sem sobreposição.</p></div><div className="actions"><button onClick={()=>addLane('Nova faixa')}>＋ Faixa</button><button disabled={!active} onClick={split}>✂ Dividir no cursor</button><button disabled={!active} onClick={duplicate}>Duplicar</button><button disabled={!active} onClick={remove}>Excluir</button></div></div>
- <div className="timelineScroll"><div className="timelineGrid" style={{width:width+210}}><div className="rulerRow"><div className="trackHeader">Faixas</div><div className="timeRuler" style={{width}} onPointerDown={e=>{stop();const x=e.clientX-e.currentTarget.getBoundingClientRect().left;const time=clamp(x/zoom,0,duration);setCursor(time);nextNote.current=time}}>{ruler.map(t=><span key={t} className="tick" style={{left:t*zoom}}>{sec(t)}</span>)}</div></div>
- {lanes.map(lane=><div className="laneRow" key={lane.id}><div className="laneControls"><div className="laneTitle"><span className="laneDot" style={{background:lane.color}}/><input aria-label="Nome da faixa" value={lane.name} onChange={e=>changeLane(lane.id,{name:e.target.value})}/></div><div className="laneButtons"><button className={lane.mute?'on':''} onClick={()=>changeLane(lane.id,{mute:!lane.mute})}>M</button><button className={lane.solo?'on':''} onClick={()=>changeLane(lane.id,{solo:!lane.solo})}>S</button><input aria-label="Volume da faixa" title="Volume" type="range" min="0" max="2" step=".05" value={lane.volume} onChange={e=>changeLane(lane.id,{volume:+e.target.value})}/></div></div><div className="laneCanvas" style={{width}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;const x=e.clientX-e.currentTarget.getBoundingClientRect().left;const t=Math.round(x/zoom*20)/20;stop();setCursor(t);nextNote.current=t}}>
- {clips.filter(c=>c.laneId===lane.id).map(clip=><div key={clip.id} className={'audioClip '+(selected===clip.id?'clipSelected':'')} style={{left:clip.start*zoom,width:Math.max(4,(clip.to-clip.from)*zoom),borderColor:lane.color,background:lane.color+'55'}} onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();stop();setSelected(clip.id);drag.current={id:clip.id,startX:e.clientX,original:clip.start}}}><span className="clipName">{clip.name}</span><Wave clip={clip}/></div>)}</div></div>)}
- {lanes.length===0&&<div className="emptyStudio">Importe uma gravação ou abra Instrumentos para criar sua primeira faixa.</div>}
- <div className="playHead" style={{left:210+cursor*zoom}}/></div></div>
- <section className="inspector"><h3>Clipe selecionado</h3>{active?<div className="clipfields"><label>Nome <input value={active.name} onChange={e=>changeClip(active.id,{name:e.target.value})}/></label><label>Posição (segundos) <input type="number" min="0" step=".05" value={+active.start.toFixed(2)} onChange={e=>changeClip(active.id,{start:Math.max(0,+e.target.value)})}/></label><label>Volume <input type="range" min="0" max="2" step=".05" value={active.gain} onChange={e=>changeClip(active.id,{gain:+e.target.value})}/></label><label>Corte inicial <input type="range" min="0" max={Math.max(0,active.to-.02)} step=".01" value={active.from} onChange={e=>changeClip(active.id,{from:Math.min(+e.target.value,active.to-.02)})}/></label><label>Corte final <input type="range" min={active.from+.02} max={active.buffer.duration} step=".01" value={active.to} onChange={e=>changeClip(active.id,{to:Math.max(active.from+.02,+e.target.value)})}/></label></div>:<p className="hint">Clique em um bloco de áudio para ajustar sua posição e seus cortes. Clique na régua para posicionar o cursor.</p>}</section>
- </main></div><section className="credits"><details open><summary>Créditos, licenças e agradecimentos</summary><h3>Obrigado, Versilian Studios e comunidade VSCO</h3><p>Os instrumentos acústicos utilizam gravações reais da <a href="https://versilian-studios.com/vsco-community/" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>, distribuídas em domínio público pela licença <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">Creative Commons CC0 1.0</a>. Agradecemos a Versilian Studios e aos músicos, engenheiros de áudio e colaboradores que disponibilizaram as amostras gratuitamente.</p><p>Repositório das gravações: <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 CE (GitHub)</a>. Os arquivos são carregados sob demanda diretamente dessa coleção; notas intermediárias são obtidas mudando a afinação de gravações reais.</p><p>Os instrumentos antigos baseados em FluidR3_GM e a bateria sintetizada foram substituídos neste catálogo; créditos históricos e termos das versões anteriores estão documentados no repositório.</p><p>O MisterForge FX é gratuito. Essa página é um agradecimento voluntário: a licença CC0 não exige atribuição.</p></details></section><footer>MisterForge FX · Editor gratuito · Os áudios são processados no seu navegador</footer></div>
+ cursorRef.current=cursor
+
+ function stop(){
+  for(const source of sources.current){try{source.stop()}catch{}}
+  sources.current=[]
+  cancelAnimationFrame(frame.current);setPlaying(false)
+ }
+ function onInstrument(buffer:AudioBuffer,name:string,laneName:string){
+  stop();setMenu(null)
+  let id=laneIds.current.get(laneName)
+  if(!id){id=uid();laneIds.current.set(laneName,id)}
+  const laneId=id
+  setLanes(ls=>ls.some(l=>l.id===laneId)?ls:[...ls,{id:laneId,name:laneName,volume:1,mute:false,solo:false,color:colors[ls.length%colors.length]}])
+  setClips(cs=>{
+   const lastEnd=cs.reduce((n,c)=>c.laneId===laneId?Math.max(n,c.start+c.buffer.duration):n,0)
+   const start=Math.max(cursorRef.current,lastEnd)
+   setMessage(name+' adicionada em '+laneName+'. Clique na nota para excluir ou arraste para mover.')
+   return [...cs,{id:uid(),laneId,name,buffer,start,gain:1}]
+  })
+ }
+ function removeNote(id:string){
+  stop();setClips(cs=>cs.filter(c=>c.id!==id))
+  setMessage('Nota excluída. Você pode tocar outra para adicioná-la.')
+ }
+ function removeLane(id:string){
+  const lane=lanes.find(l=>l.id===id)
+  if(!lane)return
+  stop();setMenu(null)
+  setLanes(ls=>ls.filter(l=>l.id!==id))
+  setClips(cs=>cs.filter(c=>c.laneId!==id))
+  for(const [name,laneId] of laneIds.current){if(laneId===id)laneIds.current.delete(name)}
+  setMessage('Faixa '+lane.name+' e suas notas excluídas.')
+ }
+ function changeLane(id:string,patch:Partial<Lane>){
+  stop();setLanes(ls=>ls.map(l=>l.id===id?{...l,...patch}:l))
+ }
+ function startDrag(e:React.PointerEvent<HTMLButtonElement>,clip:Clip){
+  if(e.button!==0)return
+  e.preventDefault();e.stopPropagation()
+  setMenu(null)
+  drag.current={id:clip.id,x:e.clientX,original:clip.start,moved:false}
+ }
+ useEffect(()=>{
+  function move(e:PointerEvent){
+   const d=drag.current
+   if(!d)return
+   if(Math.abs(e.clientX-d.x)>6)d.moved=true
+   if(!d.moved)return
+   const pos=Math.max(0,Math.round((d.original+(e.clientX-d.x)/zoom)*10)/10)
+   setClips(cs=>cs.map(c=>c.id===d.id?{...c,start:pos}:c))
+  }
+  function up(){
+   const d=drag.current
+   drag.current=null
+   if(!d)return
+   if(d.moved){setMessage('Nota reposicionada na linha do tempo.');return}
+   removeNote(d.id)
+  }
+  window.addEventListener('pointermove',move)
+  window.addEventListener('pointerup',up)
+  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}
+ },[zoom])
+ useEffect(()=>()=>{for(const s of sources.current){try{s.stop()}catch{}}cancelAnimationFrame(frame.current);void ctxRef.current?.close()},[])
+ useEffect(()=>{
+  if(!menu)return
+  const close=()=>setMenu(null)
+  window.addEventListener('pointerdown',close)
+  window.addEventListener('keydown',close)
+  return()=>{window.removeEventListener('pointerdown',close);window.removeEventListener('keydown',close)}
+ },[menu])
+ function play(){
+  if(playing){stop();return}
+  if(!clips.length)return
+  window.dispatchEvent(new Event('misterforge:stop-preview'))
+  const ctx=ctxRef.current??new AudioContext();ctxRef.current=ctx
+  void ctx.resume()
+  const at=cursor>=total?0:cursor
+  started.current=ctx.currentTime-at
+  sources.current=playGraph(ctx,lanes,clips,at)
+  setPlaying(true)
+  function tick(){
+   const t=ctx.currentTime-started.current
+   setCursor(Math.min(total,t))
+   if(t>=total+.5){stop();setCursor(0)}
+   else frame.current=requestAnimationFrame(tick)
+  }
+  frame.current=requestAnimationFrame(tick)
+ }
+ async function exportAudio(){
+  if(!clips.length||busy)return
+  window.dispatchEvent(new Event('misterforge:stop-preview'))
+  stop();setBusy(true);setMessage('Preparando sua música em WAV…')
+  try{
+   const duration=Math.min(1800,total+1)
+   const offline=new OfflineAudioContext(2,Math.ceil(duration*44100),44100)
+   playGraph(offline,lanes,clips,0)
+   const audio=await offline.startRendering()
+   save(wav(audio),'MisterForge-Musica.wav')
+   setMessage('Música exportada em WAV!')
+  }catch{setMessage('Não foi possível exportar a música.')}
+  finally{setBusy(false)}
+ }
+ function clearAll(){
+  if(!clips.length)return
+  if(!window.confirm('Excluir todas as faixas e notas desta música?'))return
+  stop();setLanes([]);setClips([]);laneIds.current.clear();setCursor(0)
+  setMessage('Projeto limpo. Escolha um instrumento para criar uma nova música.')
+ }
+ return <div className="studio musicStudio">
+  <header className="studiohead">
+   <div className="brand"><span className="brandmark">〽</span><div><strong>MisterForge <em>FX</em></strong><small>Crie sua música com instrumentos reais · grátis</small></div></div>
+   <div className="headtools"><button onClick={clearAll} disabled={!clips.length}>Nova música</button><button className="primary" onClick={()=>void exportAudio()} disabled={!clips.length||busy}>{busy?'Exportando…':'⬇ Baixar música WAV'}</button></div>
+  </header>
+  <main className="musicContent">
+   <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
+   <Instruments onNote={onInstrument}/>
+   <section className="composition">
+    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Toque para adicionar · clique na nota para apagar · arraste para mudar o tempo · botão direito na faixa para excluir.</p></div><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div>
+    <div className="musicTransport"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Ouvir música'}</button><button onClick={()=>{stop();setCursor(0)}}>↶ Voltar ao início</button><span className="timer">{sec(cursor)}</span><label className="zoom">Zoom <input type="range" min="24" max="100" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="musicStatus" role="status">{message}</span></div>
+    <div className="timelineScroll" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('.laneRow'))e.preventDefault()}}>
+     <div className="timelineGrid" style={{width:width+194}}>
+      <div className="rulerRow"><div className="trackHeader">Instrumentos</div><div className="timeRuler" style={{width}} onPointerDown={e=>{stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(clamp((e.clientX-rect.left)/zoom,0,duration))}}>{ruler.map(t=><span className="tick" key={t} style={{left:t*zoom}}>{sec(t)}</span>)}</div></div>
+      {lanes.map(lane=><div className="laneRow" key={lane.id} onContextMenu={e=>{e.preventDefault();setMenu({laneId:lane.id,x:Math.min(e.clientX,window.innerWidth-185),y:Math.min(e.clientY,window.innerHeight-70)})}}>
+       <div className="laneControls">
+        <div className="laneTitle"><span className="laneDot" style={{background:lane.color}}/><strong title={lane.name}>{lane.name}</strong><button className="deleteLane" title={'Excluir faixa '+lane.name} aria-label={'Excluir faixa '+lane.name} onClick={()=>removeLane(lane.id)}>×</button></div>
+        <div className="laneButtons"><button title="Silenciar faixa" className={lane.mute?'on':''} onClick={()=>changeLane(lane.id,{mute:!lane.mute})}>M</button><button title="Ouvir apenas esta faixa" className={lane.solo?'on':''} onClick={()=>changeLane(lane.id,{solo:!lane.solo})}>S</button><input title="Volume da faixa" aria-label={'Volume de '+lane.name} type="range" min="0" max="1.5" step=".05" value={lane.volume} onChange={e=>changeLane(lane.id,{volume:+e.target.value})}/></div>
+       </div>
+       <div className="laneCanvas" style={{width}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(Math.max(0,Math.round((e.clientX-rect.left)/zoom*10)/10))}}>
+        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(55,clip.buffer.duration*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir, arraste para mover'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
+       </div>
+      </div>)}
+      {!lanes.length&&<div className="emptyStudio"><strong>Sua música começa aqui!</strong><p>Escolha um instrumento acima e toque uma nota. A primeira faixa será criada automaticamente.</p></div>}
+      <div className="playHead" style={{left:194+cursor*zoom}}/>
+     </div>
+    </div>
+    <div className="compositionHint"><span>💡 <strong>Notas:</strong> clique para remover, arraste para reposicionar.</span><span><strong>Faixas:</strong> botão × ou botão direito → Excluir faixa.</span></div>
+   </section>
+  </main>
+  {menu&&<div className="laneContextMenu" style={{left:menu.x,top:menu.y}} role="menu" onPointerDown={e=>e.stopPropagation()}><button role="menuitem" onClick={()=>removeLane(menu.laneId)}>🗑 Excluir faixa e notas</button></div>}
+  <section className="credits"><details><summary>Créditos e agradecimentos · VSCO 2 Community Edition</summary><h3>Obrigado, Versilian Studios e comunidade VSCO</h3><p>Gravações acústicas reais da <a href="https://versilian-studios.com/vsco-community/" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>, sob licença <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0</a>. Agradecemos às pessoas que tornaram essa coleção gratuita e disponível à comunidade.</p><p><a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">Repositório dos samples reais</a>. A música é mixada no navegador; o site continua gratuito.</p></details></section>
+  <footer>MisterForge FX · Faça música grátis com instrumentos reais</footer>
+ </div>
 }
