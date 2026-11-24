@@ -1,46 +1,38 @@
-# MisterForge FX — biblioteca de instrumentos reais VSCO 2
+# MisterForge FX — Criador de músicas com instrumentos reais
 
-Editor de áudio gratuito desenvolvido com React, TypeScript, Vite e Web Audio API.
+O **MisterForge FX** é um criador de músicas gratuito no navegador. Agora o foco é tocar notas de instrumentos reais e organizar uma composição na linha do tempo, sem gravação pelo microfone nem importação de áudios.
 
-## Instrumentos reais da VSCO 2 Community Edition
+## Como criar sua música
 
-A antiga seleção de piano, flauta e bateria sintetizada foi substituída por um catálogo de **50 instrumentos, articulações e peças de percussão** a partir de gravações acústicas reais da **VSCO 2 Community Edition** (CC0 1.0).
+1. Escolha um dos instrumentos ou articulações no catálogo de 50 opções.
+2. Clique nas teclas ou no botão de percussão. Cada nota entra automaticamente em uma faixa do respectivo instrumento.
+3. **Clique em uma nota para excluí-la.**
+4. **Arraste uma nota horizontalmente para alterar seu momento de entrada.**
+5. Para excluir uma faixa e todas as notas dela, **clique com o botão direito na faixa → Excluir faixa e notas** ou pressione o botão **×** ao lado do instrumento.
+6. Use **M** (silenciar), **S** (solo) e o controle de volume de cada faixa, escute a composição e exporte o resultado em **WAV**.
 
-Inclui famílias de pianos, harpa, violinos, violas, violoncelos, contrabaixos, flauta, clarinete, oboé, fagote, flautim, trompete, trombone, trompa, tuba, glockenspiel, xilofone, marimba e diversas percussões acústicas.
+A interface foi simplificada com quatro etapas e controles essenciais. O botão **Nova música** limpa a composição após confirmação. Não há mais microfone, importador de áudio, editor de waveform, efeitos de áudio externos nem ferramentas de corte de gravações.
 
-- Catálogo com busca e filtros.
-- Teclado cromático, com sustenidos e várias oitavas, e botões de percussão.
-- Carregamento **sob demanda** de amostras WAV do repositório CC0.
-- Afinar notas intermediárias a partir da gravação real mais próxima (mudança de pitch); não equivale a ter uma gravação própria para cada nota.
-- Clipes inseridos na linha do tempo, mantidos em uma faixa por instrumento, com exportação WAV.
-- Em caso de indisponibilidade de download, informa erro ao usuário: **não substitui automaticamente por som sintetizado**.
+## Instrumentos e licença
 
-As gravações não estão armazenadas inteiramente no repositório/site, porque têm vários gigabytes. Portanto, a reprodução dos instrumentos requer internet e disponibilidade do host externo. As 50 entradas são seleções musicais da coleção; **não são todos os 3.168 arquivos WAV do pacote integral**, e a edição Community não contém necessariamente todos os instrumentos da edição comercial.
+O catálogo inclui **50 opções** entre instrumentos, articulações e peças de percussão, com gravações reais da [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), publicada sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Inclui pianos, harpa, cordas, madeiras, metais e percussões acústicas.
 
-### Créditos e agradecimentos
+**Créditos e agradecimentos:** agradecemos à **Versilian Studios**, aos músicos e às pessoas envolvidas na gravação e disponibilização gratuita da biblioteca, preservando links e os créditos no próprio site. [Repositório aberto das gravações](https://github.com/sgossner/VSCO-2-CE).
 
-Nosso agradecimento à **Versilian Studios**, às pessoas que gravaram os instrumentos, aos colaboradores e à comunidade que disponibilizou a biblioteca **VSCO 2 Community Edition**.
+As gravações WAV são carregadas **sob demanda** do repositório externo, em vez de armazenar todos os vários gigabytes no site. Portanto, é necessária conexão com a internet; notas intermediárias usam transposição da gravação acústica mais próxima. A biblioteca é composta por gravações reais, não por um sintetizador de fallback.
 
-- [VSCO 2 Community Edition — site oficial](https://versilian-studios.com/vsco-community/)
-- [Coleção aberta de WAVs VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)
-- [Licença CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
+## Execução
 
-A biblioteca indicada é publicada sob CC0: distribuição, modificações e uso comercial são permitidos sem pagamento e sem obrigação de atribuição. Agradecimentos foram incluídos voluntariamente na interface. Respeite quaisquer licenças de outros áudios que você importar manualmente.
-
-O editor é gratuito. As versões anteriores usavam amostras FluidR3_GM com atribuição CC BY 3.0, que **não fazem parte da nova biblioteca de instrumentos**.
-
-## Uso
-
-Abra [MisterForge FX](https://misterforge-studio.onrender.com/), vá em **Instrumentos**, procure um instrumento, toque uma nota e escolha se deseja adicioná-la à linha do tempo. Em **Editor**, você pode importar áudios, reorganizar clipes, ajustar volume, dividir faixas, aplicar atmosfera e exportar WAV.
-
-## Desenvolvimento e deploy
-
-```bash
+```sh
 npm install
 npm run dev
 npm run build
 ```
 
-Site estático no Render com publicação de `dist`; workflow `.github/workflows/build.yml` compila a branch `main`.
+Publicado como site estático no [Render](https://misterforge-studio.onrender.com/); a ação GitHub em `.github/workflows/build.yml` verifica a compilação.
 
-**Limitações:** layout JSON ainda não incorpora os áudios importados; sem salvamento completo, time stretching de alta qualidade ou efeitos de ruído por IA; gravações da VSCO são descarregadas via internet (WAV), e a qualidade do pitch varia conforme a distância da nota gravada. Teste o site no navegador após publicar.
+## Limitações
+
+- O projeto exporta a **música final em WAV**. Salvar e reabrir um projeto totalmente editável ainda não foi implementado.
+- A qualidade de cada nota depende da distância da gravação de referência, e os samples dependem do host externo.
+- As 50 opções são uma seleção de instrumentos e articulações da VSCO CE, não todos os WAVs do acervo integral.
