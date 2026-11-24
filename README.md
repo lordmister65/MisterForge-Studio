@@ -44,3 +44,18 @@ Primeiro protótipo do MisterForge FX, um laboratório de transformação sonora
 - Testes automatizados e otimização de performance
 
 Código inicial criado para o projeto privado MisterForge Studio.
+
+
+## Publicar no Render
+
+O repositório contém um `render.yaml` para implantação como **Static Site** (sem backend nem banco de dados).
+
+1. No [Render Dashboard](https://dashboard.render.com/), escolha **New > Blueprint**.
+2. Conecte o GitHub, autorizando o Render a acessar o repositório privado `lordmister65/MisterForge-Studio`.
+3. Selecione a branch `main`; o Render identificará o `render.yaml`.
+4. Revise o serviço `misterforge-fx` e confirme a criação no painel do Render.
+5. Após o deploy, abra a URL `onrender.com` exibida pelo Render (ela só existe depois da criação).
+
+O Blueprint copia o `index.html` para a pasta `public` na etapa de build. O site recebe HTTPS do Render, necessário para uso do microfone. Cada commit na branch conectada dispara nova publicação.
+
+**Atenção:** embora o repositório seja privado, a aplicação publicada como Static Site será acessível publicamente por sua URL. Os áudios continuam sendo processados localmente no navegador e não são enviados a um servidor pelo código atual.
