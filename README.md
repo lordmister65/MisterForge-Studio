@@ -1,72 +1,59 @@
-# MisterForge FX — versão 0.4
+# MisterForge FX — versão 0.5 (editor multifaixa)
 
-Editor web de efeitos sonoros com **React, TypeScript, Vite e Web Audio API**.
+Editor web de áudio para criação de efeitos sonoros, usando React, TypeScript, Vite e Web Audio API.
 
-## O que esta versão já faz
+## O que mudou
 
-- Importação de vários arquivos WAV, MP3 ou formatos aceitos pelo navegador
-- Gravação de áudio pelo microfone em HTTPS
-- Linha do tempo com faixas independentes e forma de onda
-- Ajustes de nome, posição inicial, volume, silenciar e excluir faixa
-- Recorte não destrutivo de início/fim de cada clipe
-- Duplicação de clipes na linha do tempo
-- Instrumentos sintetizados: piano, flauta e bateria (8 teclas/sons por instrumento)
-- Cada nota pode ser gravada como clipe independente na linha do tempo
-- Redução básica de ruído por faixa, com gate de amplitude e filtro passa-altas
-- Reprodução multifaixa sincronizada
-- Quatro atmosferas: tensão, terror, magia e ficção científica
-- Efeitos de filtro, distorção, eco e reverberação por atmosfera
-- Renderização da mixagem e exportação WAV estéreo 16 bits
-- Exportação do layout em JSON (sem embutir os arquivos de áudio)
-- Processamento local no navegador, sem enviar gravações ao servidor
+- Interface organizada como um pequeno editor DAW, inspirada na disposição de faixas, régua, transporte e efeitos do Audacity, sem copiar seus elementos gráficos.
+- Cada faixa possui controles independentes de volume, silêncio (M) e solo (S).
+- Clipes podem ser arrastados para a direita e para a esquerda com o mouse, mantendo a organização vertical por faixa.
+- É possível clicar na régua para posicionar o cursor, usar zoom, dividir no cursor, duplicar, excluir e ajustar início/fim de um clipe.
+- Piano e flauta tentam carregar gravações reais das notas (C4 a C5) via biblioteca FluidR3_GM. Quando não há internet/amostra, usam síntese de demonstração.
+- Bateria com oito sons de percussão sintetizados (versão inicial).
+- Ao adicionar notas, o editor reutiliza a faixa do instrumento e insere as notas **em sequência** em vez de colocá-las todas no mesmo instante.
+- Mixagem, presets de atmosfera e exportação em WAV.
+- Gravação com redução de ruído e cancelamento de eco **do navegador**, quando disponíveis no dispositivo.
+
+## Como usar
+
+1. Abra o [site do MisterForge](https://misterforge-studio.onrender.com/).
+2. Clique em **Instrumentos** para tocar piano, flauta ou bateria.
+3. Mantenha ativa a opção **Adicionar notas em sequência automaticamente**.
+4. Clique em **Editor** e arraste um bloco de áudio na horizontal para mudar sua posição.
+5. Clique na régua de tempo e em **Dividir no cursor** para cortar um clipe em duas partes.
+6. Use os botões M/S para silenciar ou ouvir isoladamente uma faixa.
+7. Exporte seu projeto em WAV.
 
 ## Desenvolvimento
 
-Requisitos: Node.js 20 ou mais recente.
+Requer Node.js 20 ou posterior.
 
 ```sh
 npm install
 npm run dev
-```
-
-Acesse o endereço exibido pelo Vite no terminal.
-
-Para conferir o build:
-
-```sh
 npm run build
-npm run preview
 ```
 
 ## Render
 
-O arquivo `render.yaml` está configurado para um Static Site:
+O serviço segue como **Static Site** com os seguintes parâmetros:
+- Branch: `main`
+- Build Command: `npm install && npm run build`
+- Publish Directory: `dist`
 
-- **Build Command:** `npm install && npm run build`
-- **Publish Directory:** `dist`
-- **Branch:** `main`
+Um workflow em `.github/workflows/build.yml` executa o build automaticamente em commits na main.
 
-Se você criou o serviço **manualmente** no Render como Static Site, atualize esses dois campos no painel para que ele não tente publicar o antigo arquivo `index.html` sem compilar TypeScript.
+## Limitações atuais
 
-Se o serviço foi criado via **Blueprint**, sincronize a configuração do Blueprint com o repositório.
+- O **layout de sessão em JSON não inclui áudio**, e não é possível reabrir uma sessão inteira a partir do JSON. Guarde os arquivos originais.
+- A qualidade dos samples depende da disponibilidade do serviço externo e do navegador. Caso não carreguem, há fallback sintético.
+- A bateria ainda é sintetizada, não um kit acústico gravado.
+- A remoção avançada de ruídos (por perfil espectral e/ou IA), o compressor/limitador por faixa e o salvamento completo são melhorias futuras.
+- Mover clipes entre faixas arrastando verticalmente ainda não foi implementado; a movimentação atual é horizontal, dentro da mesma faixa.
+- A compilação no Render e os testes em navegadores precisam ser validados após o deploy.
 
-## Limitações da versão 0.4
+## Atribuição dos samples
 
-- Já há recorte não destrutivo das extremidades; ainda faltam divisão de clipes em pontos arbitrários, arrastar com o mouse e automação por faixa.
-- O efeito de atmosfera é compartilhado pela mixagem, e é aplicado na reprodução e na exportação.
-- O JSON exporta **apenas a organização**; mantenha seus arquivos de áudio originais.
-- Não há persistência do áudio entre recarregamentos.
-- Arquivos longos podem consumir bastante memória no navegador.
-- Ainda faltam testes automatizados e validação do build em ambiente CI.
+Os instrumentos de piano e flauta utilizam, quando disponíveis, samples da coleção **FluidR3_GM** hospedada no projeto [midi-js-soundfonts de Benjamin Gleitzman](https://github.com/gleitz/midi-js-soundfonts). Os arquivos FluidR3_GM são disponibilizados sob **Creative Commons Attribution 3.0 (CC BY 3.0)**, conforme a documentação da fonte. Atribuição necessária em qualquer distribuição do produto com uso desses samples.
 
-## Próxima etapa
-
-Recorte de clipes, drag-and-drop, edição de efeitos por faixa, salvamento completo da sessão e ajustes refinados em tempo real.
-
-## Observações sobre redução de ruído e instrumentos
-
-O controle de redução de ruído **não é uma ferramenta de isolamento de voz por IA**: reduz principalmente ruídos em pausas e frequências graves, mas pode modificar sons baixos desejados e não remover ruído constante enquanto alguém fala. Preserve a gravação original.
-
-Os instrumentos iniciais são **síntese sonora simples**, não instrumentos acústicos realistas amostrados. Esta versão oferece piano, flauta e oito peças/sons de bateria; uma biblioteca ampliada, samples e MIDI são melhorias futuras.
-
-As novas funções foram publicadas no código, mas ainda precisam de validação no navegador e no build do Render.
+O código de síntese de demonstração e o motor de edição são componentes independentes.
