@@ -67,9 +67,8 @@ export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:st
  const [group,setGroup]=useState('Todos')
  const [search,setSearch]=useState('')
  const [selectedId,setSelectedId]=useState(allInstruments[0].id)
- const [addToTimeline,setAddToTimeline]=useState(true)
  const [busy,setBusy]=useState(false)
- const [info,setInfo]=useState('Escolha um instrumento. Sons reais VSCO 2 CC0 carregados sob demanda.')
+ const [info,setInfo]=useState('Escolha um instrumento e toque para criar sua música.')
  const ctxRef=useRef<AudioContext|null>(null)
  const preview=useRef<AudioBufferSourceNode|null>(null)
  const queue=useRef<Promise<void>>(Promise.resolve())
@@ -88,7 +87,7 @@ export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:st
   return()=>{mounted.current=false;window.removeEventListener('misterforge:stop-preview',stop);stopPreview();void ctxRef.current?.close()}
  },[])
  function press(note:Note){
-  const chosen=instrument,shouldAdd=addToTimeline
+  const chosen=instrument
   queue.current=queue.current.catch(()=>{}).then(async()=>{
    const ctx=ctxRef.current??new AudioContext();ctxRef.current=ctx
    await ctx.resume()
@@ -103,7 +102,7 @@ export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:st
     source.onended=()=>{if(preview.current===source)preview.current=null;source.disconnect();gain.disconnect()}
     source.start()
     preview.current=source
-    if(shouldAdd)onNote(buffer,note.label,chosen.name)
+    onNote(buffer,note.label,chosen.name)
     setInfo('Gravação VSCO 2 CC0: '+chosen.name+' · '+note.label)
    }catch{
     if(mounted.current)setInfo('Não foi possível carregar esta gravação. Confira a conexão e tente novamente. Nenhum som sintético foi usado.')
@@ -111,7 +110,7 @@ export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:st
   })
  }
  return <section className="instrumentPanel">
-  <div className="instrumentHeader"><div><h3>Biblioteca real de instrumentos · VSCO 2</h3><p>{allInstruments.length} instrumentos e variações acústicas, sem os sintetizadores antigos.</p></div><span className="instrumentBadge">CC0 · Grátis</span></div>
+  <div className="instrumentHeader"><div><h3>🎹 Escolha seu instrumento</h3><p>{allInstruments.length} opções com gravações reais · toque uma nota para adicioná-la à música.</p></div><span className="instrumentBadge">Gratuito</span></div>
   <div className="instrumentTabs">{groups.map(g=><button key={g} type="button" className={g===group?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
   <div className="instrumentSelectRow">
    <input aria-label="Buscar instrumento" placeholder="Buscar instrumento…" value={search} onChange={e=>setSearch(e.target.value)}/>
@@ -124,8 +123,7 @@ export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:st
   {instrument.kind==='percussion'?
    <div className="instrumentKeys percussion"><button disabled={busy} onClick={()=>press({label:'Golpe',name:'C4',midi:60})}>{busy?'Carregando…':'🥁 Tocar '+instrument.name}</button></div>
   :<div className="instrumentKeys sampledKeyboard">{notes.map(note=><button key={note.midi} type="button" className={note.name.includes('#')?'blackKey':''} disabled={busy} onClick={()=>press(note)} title={note.name}>{note.label}</button>)}</div>}
-  <label className="instrumentCheck"><input type="checkbox" checked={addToTimeline} onChange={e=>setAddToTimeline(e.target.checked)}/> Inserir notas na linha do tempo automaticamente</label>
   <p className="hint" role="status">{info}</p>
-  <p className="hint">As gravações são carregadas da <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a> quando você toca. Notas intermediárias são obtidas alterando a altura de uma gravação real próxima. Não há download dos 3 GB ao abrir o site.</p>
+  <p className="hint">Sons reais da <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>. A primeira nota pode demorar um pouco para carregar; depois fica armazenada durante a sessão.</p>
  </section>
 }
