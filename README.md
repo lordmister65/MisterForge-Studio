@@ -36,3 +36,13 @@ Publicado como site estático no [Render](https://misterforge-studio.onrender.co
 - O projeto exporta a **música final em WAV**. Salvar e reabrir um projeto totalmente editável ainda não foi implementado.
 - A qualidade de cada nota depende da distância da gravação de referência, e os samples dependem do host externo.
 - As 50 opções são uma seleção de instrumentos e articulações da VSCO CE, não todos os WAVs do acervo integral.
+
+## Música medieval de exemplo — O Vale das Lanternas
+
+A aba **🏰 Música medieval de exemplo** traz a composição original instrumental **O Vale das Lanternas**. São 128 compassos em 4/4 a 70 BPM, duração aproximada de **7min19s**, distribuídos em oito capítulos: O amanhecer, Pelas estradas, A aldeia antiga, Brumas da floresta, Luz da lua, O salão dos viajantes, O caminho de volta e As últimas lanternas.
+
+A peça combina harpa, flauta, violino solo, violoncelo, contrabaixo pizzicato, trompa e glockenspiel. Todo o arranjo musical (notas, motivos, progressões e seções) é original; as gravações dos instrumentos são da VSCO 2 Community Edition CC0, com os agradecimentos apresentados no site.
+
+O player próprio da aba permite reproduzir/pausar, ajustar volume, arrastar o cursor e navegar por capítulos. Para evitar baixar a biblioteca completa, a aplicação carrega apenas uma seleção de gravações WAV de cada instrumento quando o usuário inicia a escuta e as transpõe conforme a nota. É necessário conexão com a internet. A função de composição individual permanece separada e não foi substituída pela demonstração.
+
+Limitação: a música de exemplo é um arranjo por eventos musicais reproduzido no navegador, não um arquivo WAV pré-gravado ou masterizado. A experiência sonora final precisa ser conferida em navegador/dispositivos reais após o deploy.
