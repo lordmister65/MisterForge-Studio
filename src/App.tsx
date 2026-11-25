@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import Instruments from './Instruments'
+import MedievalDemo from './MedievalDemo'
 
 type Lane={id:string,name:string,volume:number,mute:boolean,solo:boolean,color:string}
 type Clip={id:string,laneId:string,name:string,buffer:AudioBuffer,start:number,gain:number}
@@ -54,6 +55,7 @@ export default function App(){
  const [playing,setPlaying]=useState(false)
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState('Escolha um instrumento e toque uma nota para começar.')
+ const [activeTab,setActiveTab]=useState<'compor'|'medieval'>('medieval')
  const [menu,setMenu]=useState<ContextMenu>(null)
  const ctxRef=useRef<AudioContext|null>(null)
  const sources=useRef<AudioBufferSourceNode[]>([])
@@ -180,6 +182,8 @@ export default function App(){
    <div className="headtools"><button onClick={clearAll} disabled={!clips.length}>Nova música</button><button className="primary" onClick={()=>void exportAudio()} disabled={!clips.length||busy}>{busy?'Exportando…':'⬇ Baixar música WAV'}</button></div>
   </header>
   <main className="musicContent">
+   <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🏰 Música medieval de exemplo</button></nav>
+   {activeTab==='medieval'?<MedievalDemo/>:<>
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
    <section className="composition">
@@ -203,6 +207,7 @@ export default function App(){
     </div>
     <div className="compositionHint"><span>💡 <strong>Notas:</strong> clique para remover, arraste para reposicionar.</span><span><strong>Faixas:</strong> botão × ou botão direito → Excluir faixa.</span></div>
    </section>
+   </>}
   </main>
   {menu&&<div className="laneContextMenu" style={{left:menu.x,top:menu.y}} role="menu" onPointerDown={e=>e.stopPropagation()}><button role="menuitem" onClick={()=>removeLane(menu.laneId)}>🗑 Excluir faixa e notas</button></div>}
   <section className="credits"><details><summary>Créditos e agradecimentos · VSCO 2 Community Edition</summary><h3>Obrigado, Versilian Studios e comunidade VSCO</h3><p>Gravações acústicas reais da <a href="https://versilian-studios.com/vsco-community/" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>, sob licença <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0</a>. Agradecemos às pessoas que tornaram essa coleção gratuita e disponível à comunidade.</p><p><a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">Repositório dos samples reais</a>. A música é mixada no navegador; o site continua gratuito.</p></details></section>
