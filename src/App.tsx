@@ -31,39 +31,45 @@ function wav(b:AudioBuffer){
  }
  return new Blob([arr],{type:'audio/wav'})
 }
-function playGraph(ctx:AudioContext|OfflineAudioContext,lanes:Lane[],clips:Clip[],at:number){
- const solo=lanes.some(l=>l.solo&&!l.mute),sources:AudioBufferSourceNode[]=[]
+type Scheduled={source:AudioBufferSourceNode;gain:GainNode;laneId:string;clipGain:number}
+function playGraph(ctx:AudioContext|OfflineAudioContext,lanes:Lane[],clips:Clip[],at:number,speed:number):Scheduled[]{
+ const solo=lanes.some(l=>l.solo&&!l.mute),scheduled:Scheduled[]=[]
  for(const clip of clips){
   const lane=lanes.find(l=>l.id===clip.laneId)
   if(!lane||lane.mute||(solo&&!lane.solo))continue
-  const offset=Math.max(0,at-clip.start)
+  const when=clip.start/speed,now=at/speed
+  const offset=Math.max(0,now-when)
   const left=clip.buffer.duration-offset
-  if(left<=0)continue
+  if(left<=.002)continue
   const src=ctx.createBufferSource(),gain=ctx.createGain()
   src.buffer=clip.buffer;gain.gain.value=clip.gain*lane.volume
   src.connect(gain);gain.connect(ctx.destination)
-  src.start(Math.max(0,clip.start-at),offset,left)
-  sources.push(src)
+  // Web Audio start() expects an ABSOLUTE AudioContext time, not a delay.
+  src.start(ctx.currentTime+Math.max(0,when-now),offset,left)
+  scheduled.push({source:src,gain,laneId:lane.id,clipGain:clip.gain})
  }
- return sources
+ return scheduled
 }
 export default function App(){
  const [lanes,setLanes]=useState<Lane[]>([])
  const [clips,setClips]=useState<Clip[]>([])
  const [cursor,setCursor]=useState(0)
  const [zoom,setZoom]=useState(56)
+ const [bpm,setBpm]=useState(120)
  const [playing,setPlaying]=useState(false)
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState('Escolha um instrumento e toque uma nota para começar.')
  const [activeTab,setActiveTab]=useState<'compor'|'medieval'>('medieval')
  const [menu,setMenu]=useState<ContextMenu>(null)
  const ctxRef=useRef<AudioContext|null>(null)
- const sources=useRef<AudioBufferSourceNode[]>([])
+ const sources=useRef<Scheduled[]>([])
  const frame=useRef(0),started=useRef(0)
  const laneIds=useRef<Map<string,string>>(new Map())
+ const chordStarts=useRef<Map<string,number>>(new Map())
  const cursorRef=useRef(0)
  const drag=useRef<{id:string,x:number,original:number,moved:boolean}|null>(null)
- const total=Math.max(0,...clips.map(c=>c.start+c.buffer.duration))
+ const speed=bpm/120
+ const total=Math.max(0,...clips.map(c=>c.start+c.buffer.duration*speed))
  const duration=Math.max(12,total+3,cursor+3)
  const width=Math.max(730,Math.ceil(duration*zoom))
  const rulerStep=zoom>=65?2:zoom>=40?4:8
@@ -71,19 +77,23 @@ export default function App(){
  cursorRef.current=cursor
 
  function stop(){
-  for(const source of sources.current){try{source.stop()}catch{}}
+  for(const item of sources.current){try{item.source.stop()}catch{}}
   sources.current=[]
   cancelAnimationFrame(frame.current);setPlaying(false)
  }
- function onInstrument(buffer:AudioBuffer,name:string,laneName:string){
+ function onInstrument(buffer:AudioBuffer,name:string,laneName:string,group:string){
   stop();setMenu(null)
   let id=laneIds.current.get(laneName)
   if(!id){id=uid();laneIds.current.set(laneName,id)}
   const laneId=id
   setLanes(ls=>ls.some(l=>l.id===laneId)?ls:[...ls,{id:laneId,name:laneName,volume:1,mute:false,solo:false,color:colors[ls.length%colors.length]}])
   setClips(cs=>{
-   const lastEnd=cs.reduce((n,c)=>c.laneId===laneId?Math.max(n,c.start+c.buffer.duration):n,0)
-   const start=Math.max(cursorRef.current,lastEnd)
+   const lastEnd=cs.reduce((n,c)=>c.laneId===laneId?Math.max(n,c.start+c.buffer.duration*speed):n,0)
+   let start=chordStarts.current.get(group)
+   if(start===undefined){
+    start=Math.max(cursorRef.current,lastEnd)
+    chordStarts.current.set(group,start)
+   }
    setMessage(name+' adicionada em '+laneName+'. Clique na nota para excluir ou arraste para mover.')
    return [...cs,{id:uid(),laneId,name,buffer,start,gain:1}]
   })
@@ -102,7 +112,13 @@ export default function App(){
   setMessage('Faixa '+lane.name+' e suas notas excluídas.')
  }
  function changeLane(id:string,patch:Partial<Lane>){
-  stop();setLanes(ls=>ls.map(l=>l.id===id?{...l,...patch}:l))
+  if(patch.volume!==undefined){
+   // Live gain adjustment: no rescheduling, no note timing changes.
+   const value=patch.volume
+   for(const item of sources.current)if(item.laneId===id)
+    item.gain.gain.setTargetAtTime(item.clipGain*value,item.gain.context.currentTime,.012)
+  }else stop()
+  setLanes(ls=>ls.map(l=>l.id===id?{...l,...patch}:l))
  }
  function startDrag(e:React.PointerEvent<HTMLButtonElement>,clip:Clip){
   if(e.button!==0)return
@@ -130,7 +146,7 @@ export default function App(){
   window.addEventListener('pointerup',up)
   return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}
  },[zoom])
- useEffect(()=>()=>{for(const s of sources.current){try{s.stop()}catch{}}cancelAnimationFrame(frame.current);void ctxRef.current?.close()},[])
+ useEffect(()=>()=>{for(const s of sources.current){try{s.source.stop()}catch{}}cancelAnimationFrame(frame.current);void ctxRef.current?.close()},[])
  useEffect(()=>{
   if(!menu)return
   const close=()=>setMenu(null)
@@ -145,13 +161,13 @@ export default function App(){
   const ctx=ctxRef.current??new AudioContext();ctxRef.current=ctx
   void ctx.resume()
   const at=cursor>=total?0:cursor
-  started.current=ctx.currentTime-at
-  sources.current=playGraph(ctx,lanes,clips,at)
+  started.current=ctx.currentTime-at/speed
+  sources.current=playGraph(ctx,lanes,clips,at,speed)
   setPlaying(true)
   function tick(){
-   const t=ctx.currentTime-started.current
+   const t=(ctx.currentTime-started.current)*speed
    setCursor(Math.min(total,t))
-   if(t>=total+.5){stop();setCursor(0)}
+   if(t>=total+.5*speed){stop();setCursor(0)}
    else frame.current=requestAnimationFrame(tick)
   }
   frame.current=requestAnimationFrame(tick)
@@ -161,9 +177,9 @@ export default function App(){
   window.dispatchEvent(new Event('misterforge:stop-preview'))
   stop();setBusy(true);setMessage('Preparando sua música em WAV…')
   try{
-   const duration=Math.min(1800,total+1)
+   const duration=Math.min(1800,total/speed+1)
    const offline=new OfflineAudioContext(2,Math.ceil(duration*44100),44100)
-   playGraph(offline,lanes,clips,0)
+   playGraph(offline,lanes,clips,0,speed)
    const audio=await offline.startRendering()
    save(wav(audio),'MisterForge-Musica.wav')
    setMessage('Música exportada em WAV!')
@@ -173,7 +189,7 @@ export default function App(){
  function clearAll(){
   if(!clips.length)return
   if(!window.confirm('Excluir todas as faixas e notas desta música?'))return
-  stop();setLanes([]);setClips([]);laneIds.current.clear();setCursor(0)
+  stop();setLanes([]);setClips([]);laneIds.current.clear();chordStarts.current.clear();setCursor(0)
   setMessage('Projeto limpo. Escolha um instrumento para criar uma nova música.')
  }
  return <div className="studio musicStudio">
@@ -187,8 +203,8 @@ export default function App(){
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
    <section className="composition">
-    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Toque para adicionar · clique na nota para apagar · arraste para mudar o tempo · botão direito na faixa para excluir.</p></div><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div>
-    <div className="musicTransport"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Ouvir música'}</button><button onClick={()=>{stop();setCursor(0)}}>↶ Voltar ao início</button><span className="timer">{sec(cursor)}</span><label className="zoom">Zoom <input type="range" min="24" max="100" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="musicStatus" role="status">{message}</span></div>
+    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Segure uma tecla para sustentar · clique na nota para apagar · arraste para mover · ajuste BPM para mudar a velocidade.</p></div><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div>
+    <div className="musicTransport"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Ouvir música'}</button><button onClick={()=>{stop();setCursor(0)}}>↶ Voltar ao início</button><span className="timer">{sec(cursor)}</span><label className="tempo">♩ Velocidade <input aria-label="Batidas por minuto" type="range" min="50" max="220" step="5" value={bpm} onChange={e=>{stop();setBpm(+e.target.value)}}/> <strong>{bpm} BPM</strong></label><button className="tempoReset" title="Voltar à velocidade padrão" onClick={()=>{stop();setBpm(120)}}>120 BPM</button><label className="zoom">Zoom <input type="range" min="24" max="100" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="musicStatus" role="status">{message}</span></div>
     <div className="timelineScroll" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('.laneRow'))e.preventDefault()}}>
      <div className="timelineGrid" style={{width:width+194}}>
       <div className="rulerRow"><div className="trackHeader">Instrumentos</div><div className="timeRuler" style={{width}} onPointerDown={e=>{stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(clamp((e.clientX-rect.left)/zoom,0,duration))}}>{ruler.map(t=><span className="tick" key={t} style={{left:t*zoom}}>{sec(t)}</span>)}</div></div>
@@ -198,7 +214,7 @@ export default function App(){
         <div className="laneButtons"><button title="Silenciar faixa" className={lane.mute?'on':''} onClick={()=>changeLane(lane.id,{mute:!lane.mute})}>M</button><button title="Ouvir apenas esta faixa" className={lane.solo?'on':''} onClick={()=>changeLane(lane.id,{solo:!lane.solo})}>S</button><input title="Volume da faixa" aria-label={'Volume de '+lane.name} type="range" min="0" max="1.5" step=".05" value={lane.volume} onChange={e=>changeLane(lane.id,{volume:+e.target.value})}/></div>
        </div>
        <div className="laneCanvas" style={{width}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(Math.max(0,Math.round((e.clientX-rect.left)/zoom*10)/10))}}>
-        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(55,clip.buffer.duration*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir, arraste para mover'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
+        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(55,clip.buffer.duration*speed*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir, arraste para mover'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
        </div>
       </div>)}
       {!lanes.length&&<div className="emptyStudio"><strong>Sua música começa aqui!</strong><p>Escolha um instrumento acima e toque uma nota. A primeira faixa será criada automaticamente.</p></div>}
