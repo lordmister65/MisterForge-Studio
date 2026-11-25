@@ -131,3 +131,15 @@
 .musicStudio .laneDropTarget .laneControls{background:#544276;box-shadow:inset 0 0 0 2px #c49fff}
 .musicStudio .musicNote{user-select:none;-webkit-user-select:none}
 @media(max-width:730px){.trackTools{width:100%}.trackTools button{flex:1}}
+
+
+/* Music example type selector nested in the former medieval tab */
+.musicLibrary .librarySelector{margin-bottom:15px;padding:17px 18px;background:#242c3e;border:1px solid #677391;border-radius:14px}
+.librarySelector h3{font-size:17px;color:#ede5ff;margin:0 0 5px}
+.librarySelector p{font-size:12px;line-height:1.5;color:#bcc8dc;margin:0 0 14px}
+.libraryChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.libraryChoices button{min-height:80px;text-align:left;padding:12px 15px;border:1px solid #596780;background:#303b50;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.libraryChoices button.active{border:2px solid #dfb878;background:linear-gradient(115deg,#4c3f38,#4b436c)}
+.libraryChoices button strong{font-size:14px;color:#f9ebd6}
+.libraryChoices button small{font-size:12px;color:#c3cce0;line-height:1.4}
+@media(max-width:550px){.libraryChoices{grid-template-columns:1fr}.musicLibrary .librarySelector{padding:12px}}
