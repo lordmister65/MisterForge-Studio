@@ -156,3 +156,23 @@
 .musicStudio .laneCanvas{overflow:visible}
 .musicStudio .timelineScroll{max-height:68vh}
 .musicStudio .zoom{display:flex}
+
+
+/* Score navigation and editable note inspector */
+.songSectionNav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #3d4b61}
+.songSectionNav strong{font-size:12px;color:#d8c5f9;margin-right:7px}
+.songSectionNav button{font-size:11px;padding:7px 9px;background:#35435b;border-color:#6f7f9c}
+.songNoteBrowser{padding:16px 18px;margin:5px 15px 15px;background:#252f40;border:1px solid #52627c;border-radius:12px}
+.songNoteHeader{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.songNoteHeader h3{font-size:16px;margin:0}
+.songNoteHeader span{font-size:12px;color:#b7c5dc}
+.songNoteHeader label{font-size:12px;display:flex;gap:8px;align-items:center}
+.songNoteHeader select{max-width:230px;padding:6px;border-radius:6px;background:#192334;color:#f5efff;border:1px solid #697794}
+.songNoteTableScroll{overflow-x:auto;max-height:400px;overflow-y:auto}
+.songNoteBrowser table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.songNoteBrowser th{position:sticky;top:0;background:#344156;color:#d9e7ff;z-index:1;padding:9px;border-bottom:1px solid #647388}
+.songNoteBrowser td{padding:6px 9px;border-bottom:1px solid #3a4a60;white-space:nowrap}
+.songNoteBrowser td input{width:90px;padding:6px;border:1px solid #697998;border-radius:5px;background:#172033;color:#eef1fb}
+.songNoteBrowser td button{font-size:11px;padding:6px 9px}
+.songNotePages{display:flex;align-items:center;gap:9px;justify-content:flex-end;margin-top:10px;font-size:12px;color:#ccdbed}
+@media(max-width:650px){.songNoteBrowser{padding:10px;margin:8px}.songNoteBrowser td input{width:78px}.songSectionNav{padding:9px}}
