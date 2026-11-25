@@ -46,3 +46,16 @@ A peça combina harpa, flauta, violino solo, violoncelo, contrabaixo pizzicato, 
 O player próprio da aba permite reproduzir/pausar, ajustar volume, arrastar o cursor e navegar por capítulos. Para evitar baixar a biblioteca completa, a aplicação carrega apenas uma seleção de gravações WAV de cada instrumento quando o usuário inicia a escuta e as transpõe conforme a nota. É necessário conexão com a internet. A função de composição individual permanece separada e não foi substituída pela demonstração.
 
 Limitação: a música de exemplo é um arranjo por eventos musicais reproduzido no navegador, não um arquivo WAV pré-gravado ou masterizado. A experiência sonora final precisa ser conferida em navegador/dispositivos reais após o deploy.
+
+## Sustentação, acordes e BPM — atualização de instrumentos
+
+- Segure uma tecla virtual para manter a nota. Ao soltar, o som tem uma cauda de release suave (ADSR).
+- Flauta, cordas e outros instrumentos sustentados usam um trecho repetido da própria gravação VSCO; instrumentos percussivos, harpa e piano preservam o decaimento natural.
+- É possível segurar várias notas ao mesmo tempo para criar acordes. O estúdio registra a duração aproximada de cada pressão e insere os sons nas faixas correspondentes.
+- Ao clicar no volume de uma faixa, as notas **não são movidas nem reagendadas**; o ganho da reprodução atual é atualizado.
+- A linha do tempo possui controle de **50 a 220 BPM**. O BPM ajusta o espaçamento temporal dos eventos e o andamento da reprodução/exportação **sem mudar a afinação** das amostras. A duração natural de cada nota gravada é preservada, por isso é possível ouvir sobreposições ao acelerar muito.
+- Correção de áudio: o agendamento das fontes Web Audio agora utiliza `AudioContext.currentTime + delay`, evitando que notas futuras comecem todas juntas depois que o contexto de áudio já está ativo.
+
+**Teste recomendado:** abra Criar minha música, segure Dó por dois segundos, solte, depois segure Mi e Sol juntos. Ouça o resultado; altere o volume da faixa e reproduza novamente. Mude o BPM entre 60, 120 e 180 para conferir o andamento e a afinação.
+
+A sustentação em loop depende das características de cada sample. A primeira carga exige internet; diferenças na continuidade e na naturalidade são possíveis em gravações muito curtas ou com vibrato pronunciado.
