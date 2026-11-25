@@ -315,7 +315,7 @@ export default function App(){
   </header>
   <main className="musicContent">
    <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🏰 Música medieval de exemplo</button></nav>
-   {activeTab==='medieval'?<MedievalDemo onEdit={editLibrarySong} editing={busy} />:<>
+   {activeTab==='medieval'?<MedievalDemo onEdit={editLibrarySong} editing={busy} editProgress={importProgress} />:<>
    {busy&&<div className="importBanner" role="status">Preparando música para edição: {importProgress}%</div>}
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
