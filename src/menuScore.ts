@@ -87,6 +87,6 @@ export const MENU_SECTIONS:ScoreSection[]=[
  {name:'Menu - Expansão',description:'O piano retorna ao acorde principal',at:10.5},
  {name:'Menu - Finalização do Loop',description:'Uma despedida leve, pronta para nova variação',at:13.5}
 ]
-export const MENU_SCORE:(ScoreNote&{duration:number})] = originalEvents.map(([instrument,note,start,duration,gain])=>({
+export const MENU_SCORE:(ScoreNote&{duration:number})[] = originalEvents.map(([instrument,note,start,duration,gain])=>({
  instrument,midi:midi(note),start:+(start*TIME_SCALE).toFixed(3),duration:+(duration*TIME_SCALE).toFixed(3),gain
 })).sort((a,b)=>a.start-b.start)
