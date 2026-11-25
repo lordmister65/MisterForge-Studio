@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {allInstruments,VSCO_BASE} from './vscoCatalog'
 import {MEDIEVAL_TITLE,MEDIEVAL_BPM,MEDIEVAL_DURATION,MEDIEVAL_INSTRUMENTS,MEDIEVAL_SCORE,MEDIEVAL_SECTIONS,type ScoreNote} from './medievalScore'
 import {BRASA_TITLE,BRASA_BPM,BRASA_DURATION,BRASA_INSTRUMENTS,BRASA_SCORE,BRASA_SECTIONS} from './brasaScore'
+import {TAVERN_TITLE,TAVERN_BPM,TAVERN_DURATION,TAVERN_INSTRUMENTS,TAVERN_SCORE,TAVERN_SECTIONS} from './tavernMenuScore'
 import type {LibrarySong} from './scoreEditor'
 
 type SongNote=ScoreNote & {duration?:number}
@@ -9,10 +10,11 @@ type Song=LibrarySong
 type Loaded={midi:number;buffer:AudioBuffer}
 const songs:Song[]=[
  {id:'vale',title:MEDIEVAL_TITLE,type:'Medieval / Fantasia',subtitle:'Uma jornada tranquila por florestas, aldeias e castelos',description:'Uma trilha original longa, com harpa, flauta e cordas, para relaxar enquanto explora um mundo de fantasia.',emoji:'🏰',bpm:MEDIEVAL_BPM,duration:MEDIEVAL_DURATION,instruments:MEDIEVAL_INSTRUMENTS,score:MEDIEVAL_SCORE,sections:MEDIEVAL_SECTIONS},
- {id:'brasa',title:BRASA_TITLE,type:'Cozy Game / Padaria',subtitle:'O som aconchegante da primeira fornada do dia',description:'Melodia alegre de padaria e gestão. As notas enviadas foram preservadas e reaproveitadas em um arranjo estendido, com pequenas variações de intensidade ao longo das repetições.',emoji:'🥐',bpm:BRASA_BPM,duration:BRASA_DURATION,instruments:BRASA_INSTRUMENTS,score:BRASA_SCORE,sections:BRASA_SECTIONS}
+ {id:'brasa',title:BRASA_TITLE,type:'Cozy Game / Padaria',subtitle:'O som aconchegante da primeira fornada do dia',description:'Melodia alegre de padaria e gestão. As notas enviadas foram preservadas e reaproveitadas em um arranjo estendido, com pequenas variações de intensidade ao longo das repetições.',emoji:'🥐',bpm:BRASA_BPM,duration:BRASA_DURATION,instruments:BRASA_INSTRUMENTS,score:BRASA_SCORE,sections:BRASA_SECTIONS},
+ {id:'tavern-menu',title:TAVERN_TITLE,type:'Cozy Game / Menu Inicial',subtitle:'Tema aventureiro e acolhedor da taverna do BrasaPão',description:'Nova composição de 35 segundos em Sol Maior. Harpa, violino e flauta conduzem a uma taverna animada, com notas e durações exatamente como na partitura enviada.',emoji:'🍞',bpm:TAVERN_BPM,duration:TAVERN_DURATION,instruments:TAVERN_INSTRUMENTS,score:TAVERN_SCORE,sections:TAVERN_SECTIONS}
 ]
 const notes:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
-const icons:Record<string,string>={'Harpa':'🪕','Flauta':'🪈','Violino solo':'🎻','Violoncelo':'🎻','Contrabaixo pizzicato':'🎻','Trompa':'📯','Glockenspiel':'🔔','Piano vertical':'🎹','Marimba':'🎼','Violino pizzicato':'🎻','Pandeiro':'🥁','Claves':'🥁','Triângulo':'🔔'}
+const icons:Record<string,string>={'Harpa':'🪕','Flauta':'🪈','Violino solo':'🎻','Violoncelo':'🎻','Violoncelo pizzicato':'🎻','Flauta curta':'🪈','Violinos em conjunto':'🎻','Contrabaixo pizzicato':'🎻','Trompa':'📯','Glockenspiel':'🔔','Piano vertical':'🎹','Marimba':'🎼','Violino pizzicato':'🎻','Pandeiro':'🥁','Claves':'🥁','Triângulo':'🔔'}
 function midi(name:string){
  const m=/^([A-G])([#b]?)([0-8])$/.exec(name)
  return m?(Number(m[3])+1)*12+notes[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0):null
@@ -217,7 +219,7 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   </div>
   <div className="medievalColumns">
    <div><h3>Partes da composição</h3><div className="medievalChapters">{song.sections.map((part,i)=><button key={part.name} className={position>=part.at&&position<(song.sections[i+1]?.at??song.duration)?'active':''} onClick={()=>seek(part.at)}><span className="medievalChapterNumber">{String(i+1).padStart(2,'0')}</span><span><strong>{part.name}</strong><small>{part.description}</small></span><em>{clock(part.at)}</em></button>)}</div></div>
-   <div><h3>Instrumentos utilizados</h3><div className="medievalInstrumentList">{song.instruments.map(name=><div key={name}><span>{icons[name]??'♪'}</span><strong>{name}</strong></div>)}</div><p className="medievalFootnote">{song.id==='brasa'?'A sequência de 19 segundos fornecida foi estendida por repetições com variações de volume.':'Composição original do MisterForge FX em oito capítulos.'} Sons da coleção VSCO 2 CE (CC0).</p></div>
+   <div><h3>Instrumentos utilizados</h3><div className="medievalInstrumentList">{song.instruments.map(name=><div key={name}><span>{icons[name]??'♪'}</span><strong>{name}</strong></div>)}</div><p className="medievalFootnote">{song.id==='brasa'?'A sequência de 19 segundos fornecida foi estendida por repetições com variações de volume.':song.id==='tavern-menu'?'Novo tema original de 35 segundos com 41 eventos em Sol maior. Violoncelo solo foi mapeado para o Violoncelo da biblioteca, sem trocar a nota.':'Composição original do MisterForge FX em oito capítulos.'} Sons da coleção VSCO 2 CE (CC0).</p></div>
   </div>
  </section>
 }
