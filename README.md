@@ -80,3 +80,17 @@ Dentro da aba **🏰 Música medieval de exemplo** agora existe a seção **🎼
 - **🥐 Cozy Game / Padaria — Fornada de Ouro: Manhã no BrasaPão:** eventos musicais enviados pelo usuário, em Dó maior, 4/4, 116 BPM. Os 19 segundos de eventos da partitura enviada foram preservados e estendidos por 16 ciclos com mudanças sutis de intensidade, resultando em **5min04s**. Essa versão estendida é uma demonstração em loop, não uma composição longa totalmente nova com centenas de frases originais. Usa Piano vertical, Glockenspiel, Marimba, Contrabaixo pizzicato, Flauta, Violino pizzicato, Pandeiro, Claves e Triângulo.
 
 Ambas as músicas compartilham o reprodutor com botão de Play/Pausa, navegação por seções e volume, mas a seleção só carrega os sons reais da música escolhida. As gravações continuam sendo obtidas sob demanda da VSCO 2 CE (CC0). Para incluir novas músicas, crie um arquivo de eventos e adicione uma entrada no catálogo no componente `src/MedievalDemo.tsx`.
+
+## Editar as músicas da biblioteca na linha do tempo
+
+A seção **Tipos de música**, dentro da aba **Música medieval de exemplo**, tem agora o botão **✏️ Editar esta música no estúdio** para cada música.
+
+O botão prepara a partitura completa (O Vale das Lanternas ou Fornada de Ouro: Manhã no BrasaPão), baixa uma pequena seleção das gravações VSCO 2 CE necessárias, mantém os buffers compartilhados em memória e abre a aba **Criar minha música** com todas as notas representadas por blocos editáveis.
+
+- Cada instrumento ganha suas próprias faixas; acordes e eventos sobrepostos da mesma família ficam em **vozes separadas** para poder visualizar e arrastar cada nota sem ocultar as outras.
+- As posições originais, tonalidade, BPM da partitura e intensidades de cada evento são preservadas.
+- A nota individual pode ser movida horizontalmente, transferida entre faixas, excluída com clique; volume, solo e mute de cada faixa continuam operacionais.
+- A reprodução longa usa agendamento **progressivo** para não tentar criar milhares de fontes de áudio imediatamente.
+- O carregamento das amostras mostra progresso e requer internet. Uma nova abertura substitui a montagem atual após confirmação; exporte seu trabalho em WAV antes de substituir.
+
+**Limitações:** a edição trabalha com uma seleção de amostras originais por instrumento, transpondo-as conforme as notas da partitura. Eventos muito longos de instrumentos sustentados usam repetição de trechos da gravação; piano, harpa e percussões continuam soando com seu decaimento natural. A partitura montada não é salva como arquivo editável entre sessões: a exportação WAV preserva apenas o som final.
