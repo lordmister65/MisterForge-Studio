@@ -71,3 +71,12 @@ No editor musical, cada nota agora pode ser arrastada **horizontalmente** para a
 - Os controles de BPM e volume continuam disponíveis.
 
 A mudança de faixa **não troca o timbre gravado** da nota: ela reorganiza a composição, não converte piano em violino. A exportação WAV respeita as notas sobrepostas e as posições da linha do tempo.
+
+## Biblioteca de músicas de exemplo
+
+Dentro da aba **🏰 Música medieval de exemplo** agora existe a seção **🎼 Tipos de música**, com seleção entre as trilhas:
+
+- **🏰 Medieval / Fantasia — O Vale das Lanternas:** composição original de cerca de 7min19s em 70 BPM, com harpa, flauta e cordas.
+- **🥐 Cozy Game / Padaria — Fornada de Ouro: Manhã no BrasaPão:** eventos musicais enviados pelo usuário, em Dó maior, 4/4, 116 BPM. Os 19 segundos de eventos da partitura enviada foram preservados e estendidos por 16 ciclos com mudanças sutis de intensidade, resultando em **5min04s**. Essa versão estendida é uma demonstração em loop, não uma composição longa totalmente nova com centenas de frases originais. Usa Piano vertical, Glockenspiel, Marimba, Contrabaixo pizzicato, Flauta, Violino pizzicato, Pandeiro, Claves e Triângulo.
+
+Ambas as músicas compartilham o reprodutor com botão de Play/Pausa, navegação por seções e volume, mas a seleção só carrega os sons reais da música escolhida. As gravações continuam sendo obtidas sob demanda da VSCO 2 CE (CC0). Para incluir novas músicas, crie um arquivo de eventos e adicione uma entrada no catálogo no componente `src/MedievalDemo.tsx`.
