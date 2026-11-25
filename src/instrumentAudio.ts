@@ -82,7 +82,7 @@ export function startVoice(ctx:AudioEngine,sample:SampleData,when:number,volume=
   ended=true
   const finish=Math.max(at,when+sample.attack)
   g.gain.cancelScheduledValues(finish)
-  g.gain.setValueAtTime(g.gain.value,finish)
+  g.gain.setValueAtTime(sample.sustained?volume*.55:volume*.42,finish)
   g.gain.linearRampToValueAtTime(0,finish+sample.release)
   try{src.stop(finish+sample.release+.01)}catch{}
  }
