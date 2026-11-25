@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {allInstruments,VSCO_BASE} from './vscoCatalog'
-import {MEDIEVAL_TITLE,MEDIEVAL_BPM,MEDIEVAL_DURATION,MEDIEVAL_INSTRUMENTS,MEDIEVAL_SCORE,MEDIEVAL_SECTIONS,type ScoreNote,type ScoreSection} from './medievalScore'
+import {MEDIEVAL_TITLE,MEDIEVAL_BPM,MEDIEVAL_DURATION,MEDIEVAL_INSTRUMENTS,MEDIEVAL_SCORE,MEDIEVAL_SECTIONS,type ScoreNote} from './medievalScore'
 import {BRASA_TITLE,BRASA_BPM,BRASA_DURATION,BRASA_INSTRUMENTS,BRASA_SCORE,BRASA_SECTIONS} from './brasaScore'
 import type {LibrarySong} from './scoreEditor'
 
