@@ -98,3 +98,11 @@ O botão prepara a partitura completa (O Vale das Lanternas ou Fornada de Ouro: 
 ### Inspeção detalhada das notas
 
 Após clicar em **Editar esta música no estúdio**, a tela também mostra o nome da composição e uma barra de capítulos clicáveis para localizar as seções de uma música longa. A tabela **Notas da música** exibe o nome da nota, instrumento/faixa, início e duração, com filtro por instrumento e paginação de 20 notas por página. É possível alterar os segundos de início e duração diretamente nos campos numéricos e localizar a nota na linha do tempo. O material de origem continua disponível na biblioteca de músicas; o usuário edita uma cópia na sessão do navegador.
+
+### 🍞 BrasaPão — Música do Menu Inicial
+
+A biblioteca também inclui **BrasaPão: Música do Menu Inicial**, na categoria **Cozy Game / Menu Inicial**, separada da música longa **Fornada de Ouro: Manhã no BrasaPão**.
+
+A partitura fornecida possui **27 eventos musicais** de 0 até 10 segundos, em piano vertical, glockenspiel, marimba, contrabaixo pizzicato, triângulo, flauta e pandeiro. O JSON original foi preservado, incluindo início, duração, intensidade e quatro seções (Introdução, Ritmo, Desenvolvimento e Resolução). O BPM foi mantido em 116 para combinar com o projeto BrasaPão; esse número não estava repetido no JSON do menu.
+
+**Nota sobre duração:** a descrição diz que o loop tem cerca de 16 segundos, mas os eventos enviados terminam no segundo 10. Esta versão não inventa notas de 10–16 segundos nem promete um loop perfeitamente contínuo; é a transcrição do trecho recebido. Na Biblioteca de músicas, ela tem controles de reprodução, navegação e o botão **Editar esta música no estúdio**, que monta os 27 eventos como notas editáveis.
