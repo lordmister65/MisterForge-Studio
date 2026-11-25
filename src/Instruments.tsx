@@ -1,129 +1,105 @@
-import {useEffect, useMemo, useRef, useState} from 'react'
-import {allInstruments, VSCO_BASE, type SampleInstrument} from './vscoCatalog'
+import {useEffect,useMemo,useRef,useState} from 'react'
+import {allInstruments, type SampleInstrument} from './vscoCatalog'
+import {loadInstrument,renderNote,startVoice,type Voice} from './instrumentAudio'
 
-// VSCO 2 Community Edition samples are CC0. They remain at their
-// original source repository and are fetched only after a user plays a note.
-type Note = {label:string; midi:number; name:string}
+type Note={label:string;midi:number;name:string}
+type Held={key:string;instrument:SampleInstrument;note:Note;group:string;down:number;released:boolean;voice?:Voice}
 const pitchNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
 const ptNames=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si']
-const notes:Note[]=Array.from({length:49},(_,i)=>{
- const midi=48+i,pc=midi%12,oct=Math.floor(midi/12)-1
- return {label:ptNames[pc]+oct,midi,name:pitchNames[pc]+oct}
-})
-function toMidi(name:string):number|null {
- const match=/^([A-G])([#b]?)([0-8])$/.exec(name)
- if(!match)return null
- const base:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
- return (Number(match[3])+1)*12+base[match[1]]+(match[2]==='#'?1:match[2]==='b'?-1:0)
-}
-const decoded=new Map<string,AudioBuffer>()
-const pending=new Map<string,Promise<AudioBuffer>>()
-async function fetchSample(ctx:AudioContext,path:string):Promise<AudioBuffer>{
- const cached=decoded.get(path);if(cached)return cached
- let p=pending.get(path)
- if(!p){
-  p=(async()=>{
-   const response=await fetch(VSCO_BASE+path.split('/').map(encodeURIComponent).join('/'))
-   if(!response.ok)throw new Error('HTTP '+response.status)
-   const audio=await ctx.decodeAudioData(await response.arrayBuffer())
-   decoded.set(path,audio)
-   return audio
-  })()
-  pending.set(path,p)
- }
- try{return await p}finally{pending.delete(path)}
-}
-function renderSample(ctx:AudioContext,raw:AudioBuffer,rate:number,percussion:boolean):AudioBuffer{
- const sr=ctx.sampleRate
- const duration=Math.min(percussion?1.7:1.25,raw.duration/rate)
- const count=Math.max(1,Math.floor(duration*sr))
- const out=ctx.createBuffer(Math.min(2,raw.numberOfChannels),count,sr)
- const fade=Math.min(count-1,Math.round(sr*(percussion?.18:.23)))
- const startFade=Math.max(1,Math.round(sr*.004))
- for(let ch=0;ch<out.numberOfChannels;ch++){
-  const from=raw.getChannelData(ch),to=out.getChannelData(ch)
-  for(let i=0;i<count;i++){
-   const pos=i*raw.sampleRate*rate/sr,ix=Math.floor(pos),fract=pos-ix
-   const sample=(from[ix]||0)*(1-fract)+(from[ix+1]||0)*fract
-   const attack=Math.min(1,i/startFade)
-   const release=fade>0 && count-i-1<fade?(count-i-1)/fade:1
-   to[i]=sample*attack*release
-  }
- }
- return out
-}
-async function noteBuffer(ctx:AudioContext,instrument:SampleInstrument,note:Note):Promise<AudioBuffer>{
- const pitched=instrument.samples
-  .map(s=>({...s,midi:toMidi(s.note)}))
-  .filter((s):s is typeof s & {midi:number}=>s.midi!==null)
- if(!pitched.length)throw new Error('Instrumento sem amostras mapeadas')
- const closest=pitched.reduce((best,s)=>Math.abs(s.midi-note.midi)<Math.abs(best.midi-note.midi)?s:best)
- const raw=await fetchSample(ctx,closest.path)
- const ratio=instrument.kind==='percussion'?1:Math.pow(2,(note.midi-closest.midi)/12)
- return renderSample(ctx,raw,ratio,instrument.kind==='percussion')
-}
+const notes:Note[]=Array.from({length:49},(_,i)=>{const midi=48+i,pc=midi%12,oct=Math.floor(midi/12)-1;return {label:ptNames[pc]+oct,midi,name:pitchNames[pc]+oct}})
 const groups=['Todos','Teclas','Cordas','Madeiras','Metais','Percussão melódica','Percussão real']
-export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:string,laneName:string)=>void}){
+export default function Instruments({onNote}:{onNote:(buffer:AudioBuffer,name:string,laneName:string,group:string)=>void}){
  const [group,setGroup]=useState('Todos')
  const [search,setSearch]=useState('')
  const [selectedId,setSelectedId]=useState(allInstruments[0].id)
- const [busy,setBusy]=useState(false)
- const [info,setInfo]=useState('Escolha um instrumento e toque para criar sua música.')
+ const [info,setInfo]=useState('Pressione e segure uma nota; solte para registrar sua duração.')
+ const [pressed,setPressed]=useState<string[]>([])
  const ctxRef=useRef<AudioContext|null>(null)
- const preview=useRef<AudioBufferSourceNode|null>(null)
- const queue=useRef<Promise<void>>(Promise.resolve())
+ const held=useRef<Map<number,Held>>(new Map())
+ const chordRef=useRef('')
  const mounted=useRef(true)
  const instrument=allInstruments.find(x=>x.id===selectedId)??allInstruments[0]
  const choices=useMemo(()=>allInstruments.filter(x=>(group==='Todos'||x.category===group)&&x.name.toLowerCase().includes(search.trim().toLowerCase())),[group,search])
- function stopPreview(){
-  try{preview.current?.stop()}catch{}
-  preview.current?.disconnect()
-  preview.current=null
+ const activeKeys=()=>setPressed([...held.current.values()].filter(x=>!x.released).map(x=>x.key))
+ async function press(e:React.PointerEvent<HTMLButtonElement>,note:Note){
+  if(e.button!==0&&e.pointerType==='mouse')return
+  e.preventDefault()
+  const chosen=instrument
+  if(held.current.has(e.pointerId))return
+  if(held.current.size===0)chordRef.current=crypto.randomUUID()
+  const key=chosen.id+':'+note.midi
+  const item:Held={key,instrument:chosen,note,group:chordRef.current,down:performance.now(),released:false}
+  held.current.set(e.pointerId,item)
+  activeKeys()
+  try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+  const ctx=ctxRef.current??new AudioContext();ctxRef.current=ctx
+  try{
+   await ctx.resume()
+   const sample=await loadInstrument(ctx,chosen,note.midi)
+   if(!mounted.current)return
+   // The captured pointer can be released while the first sample is downloading.
+   if(!item.released){
+    item.voice=startVoice(ctx,sample,ctx.currentTime+.01,.65)
+    if(chosen.kind==='percussion'){
+     // Percussion is a one-shot, but keeps its natural decay.
+     item.voice.end(ctx.currentTime+Math.min(.65,sample.buffer.duration/sample.rate*.85))
+    }
+   }
+   const finalize=async()=>{
+    const seconds=Math.max(.13,Math.min(10,(item.released?itemDuration.get(item)??.22:(performance.now()-item.down)/1000)))
+    const audio=await renderNote(ctx,sample,seconds)
+    if(mounted.current){onNote(audio,note.label,chosen.name,item.group);setInfo(chosen.name+' · '+note.label+' adicionada ('+seconds.toFixed(2)+' s).')}
+   }
+   itemFinalizers.set(item,finalize)
+   if(item.released)void finalize()
+  }catch{
+   if(mounted.current)setInfo('Falha ao carregar a gravação real. Confira a internet e tente de novo.')
+   itemFinalizers.delete(item)
+  }
+ }
+ // Each press has independent ADSR/release, enabling chords without cancelling prior notes.
+ const itemFinalizers=useRef(new WeakMap<Held,()=>Promise<void>>()).current
+ const itemDuration=useRef(new WeakMap<Held,number>()).current
+ function release(pointerId:number){
+  const item=held.current.get(pointerId)
+  if(!item||item.released)return
+  item.released=true
+  itemDuration.set(item,Math.max(.13,Math.min(10,(performance.now()-item.down)/1000)))
+  item.voice?.end()
+  held.current.delete(pointerId)
+  activeKeys()
+  const fn=itemFinalizers.get(item)
+  if(fn)void fn()
+ }
+ function releaseAll(){
+  for(const id of [...held.current.keys()])release(id)
  }
  useEffect(()=>{
   mounted.current=true
-  const stop=()=>stopPreview()
+  const up=(e:PointerEvent)=>release(e.pointerId)
+  const blur=()=>releaseAll()
+  const stop=()=>{for(const item of held.current.values())item.voice?.end();releaseAll()}
+  window.addEventListener('pointerup',up)
+  window.addEventListener('pointercancel',up)
+  window.addEventListener('blur',blur)
   window.addEventListener('misterforge:stop-preview',stop)
-  return()=>{mounted.current=false;window.removeEventListener('misterforge:stop-preview',stop);stopPreview();void ctxRef.current?.close()}
+  return()=>{mounted.current=false;releaseAll();window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);window.removeEventListener('blur',blur);window.removeEventListener('misterforge:stop-preview',stop);void ctxRef.current?.close()}
  },[])
- function press(note:Note){
-  const chosen=instrument
-  queue.current=queue.current.catch(()=>{}).then(async()=>{
-   const ctx=ctxRef.current??new AudioContext();ctxRef.current=ctx
-   await ctx.resume()
-   if(mounted.current){setBusy(true);setInfo('Carregando gravação real de '+chosen.name+'…')}
-   try{
-    const buffer=await noteBuffer(ctx,chosen,note)
-    if(!mounted.current)return
-    stopPreview()
-    const source=ctx.createBufferSource(),gain=ctx.createGain()
-    source.buffer=buffer;gain.gain.value=.8
-    source.connect(gain);gain.connect(ctx.destination)
-    source.onended=()=>{if(preview.current===source)preview.current=null;source.disconnect();gain.disconnect()}
-    source.start()
-    preview.current=source
-    onNote(buffer,note.label,chosen.name)
-    setInfo('Gravação VSCO 2 CC0: '+chosen.name+' · '+note.label)
-   }catch{
-    if(mounted.current)setInfo('Não foi possível carregar esta gravação. Confira a conexão e tente novamente. Nenhum som sintético foi usado.')
-   }finally{if(mounted.current)setBusy(false)}
-  })
- }
  return <section className="instrumentPanel">
-  <div className="instrumentHeader"><div><h3>🎹 Escolha seu instrumento</h3><p>{allInstruments.length} opções com gravações reais · toque uma nota para adicioná-la à música.</p></div><span className="instrumentBadge">Gratuito</span></div>
+  <div className="instrumentHeader"><div><h3>🎹 Escolha seu instrumento</h3><p>Segure a tecla para sustentar. Solte para finalizar a nota. Segure várias para fazer acordes.</p></div><span className="instrumentBadge">Sons reais · CC0</span></div>
   <div className="instrumentTabs">{groups.map(g=><button key={g} type="button" className={g===group?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
   <div className="instrumentSelectRow">
    <input aria-label="Buscar instrumento" placeholder="Buscar instrumento…" value={search} onChange={e=>setSearch(e.target.value)}/>
-   <select aria-label="Escolher instrumento" value={choices.some(x=>x.id===instrument.id)?selectedId:''} onChange={e=>{setSelectedId(e.target.value);setInfo('Instrumento selecionado. Toque uma nota para carregar a amostra.')}}>
+   <select aria-label="Escolher instrumento" value={choices.some(x=>x.id===instrument.id)?selectedId:''} onChange={e=>{releaseAll();setSelectedId(e.target.value);setInfo('Agora segure uma tecla para tocar.')}}>
     {!choices.some(x=>x.id===instrument.id)&&<option value="">Escolha um instrumento</option>}
     {choices.map(x=><option key={x.id} value={x.id}>{x.icon} {x.name}</option>)}
    </select>
   </div>
-  <p className="instrumentCurrent">{instrument.icon} <strong>{instrument.name}</strong> · {instrument.category} · gravações de instrumentos reais</p>
+  <p className="instrumentCurrent">{instrument.icon} <strong>{instrument.name}</strong> · {instrument.category}</p>
   {instrument.kind==='percussion'?
-   <div className="instrumentKeys percussion"><button disabled={busy} onClick={()=>press({label:'Golpe',name:'C4',midi:60})}>{busy?'Carregando…':'🥁 Tocar '+instrument.name}</button></div>
-  :<div className="instrumentKeys sampledKeyboard">{notes.map(note=><button key={note.midi} type="button" className={note.name.includes('#')?'blackKey':''} disabled={busy} onClick={()=>press(note)} title={note.name}>{note.label}</button>)}</div>}
+   <div className="instrumentKeys percussion"><button onPointerDown={e=>void press(e,{label:'Golpe',name:'C4',midi:60})} onPointerUp={e=>release(e.pointerId)} onPointerCancel={e=>release(e.pointerId)}>🥁 Tocar {instrument.name}</button></div>
+  :<div className="instrumentKeys sampledKeyboard">{notes.map(note=><button key={note.midi} type="button" className={(note.name.includes('#')?'blackKey ':'')+(pressed.includes(instrument.id+':'+note.midi)?'heldKey':'')} onPointerDown={e=>void press(e,note)} onPointerUp={e=>release(e.pointerId)} onPointerCancel={e=>release(e.pointerId)} title={note.name+' — pressione e segure'}>{note.label}</button>)}</div>}
   <p className="hint" role="status">{info}</p>
-  <p className="hint">Sons reais da <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>. A primeira nota pode demorar um pouco para carregar; depois fica armazenada durante a sessão.</p>
+  <p className="hint">Instrumentos de sopro e cordas sustentam a nota com loop e soltura suave. Piano, harpa e percussões preservam a queda natural do som. Gravações reais da <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>.</p>
  </section>
 }
