@@ -262,15 +262,31 @@ export default function App(){
   void ctx.resume()
   const at=cursor>=total?0:cursor
   started.current=ctx.currentTime-at/speed
-  sources.current=playGraph(ctx,lanes,clips,at,speed)
+  // Schedule only the coming 1.8 seconds; long songs contain thousands
+  // of notes and must not create all of their Web Audio nodes up front.
+  const pending=clips.filter(c=>c.start+clipLength(c)*speed>at).sort((a,b)=>a.start-b.start)
+  let next=0
   setPlaying(true)
   function tick(){
    const t=(ctx.currentTime-started.current)*speed
+   const horizon=t+1.8*speed
+   const batch:Clip[]=[]
+   while(next<pending.length&&pending[next].start<=horizon)batch.push(pending[next++])
+   if(batch.length){
+    const active=playGraph(ctx,lanes,batch,t,speed)
+    for(const item of active){
+     sources.current.push(item)
+     item.source.onended=()=>{
+      item.source.disconnect();item.gain.disconnect()
+      sources.current=sources.current.filter(s=>s!==item)
+     }
+    }
+   }
    setCursor(Math.min(total,t))
    if(t>=total+.5*speed){stop();setCursor(0)}
    else frame.current=requestAnimationFrame(tick)
   }
-  frame.current=requestAnimationFrame(tick)
+  tick()
  }
  async function exportAudio(){
   if(!clips.length||busy)return
