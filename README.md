@@ -98,3 +98,13 @@ O botão prepara a partitura completa (O Vale das Lanternas ou Fornada de Ouro: 
 ### Inspeção detalhada das notas
 
 Após clicar em **Editar esta música no estúdio**, a tela também mostra o nome da composição e uma barra de capítulos clicáveis para localizar as seções de uma música longa. A tabela **Notas da música** exibe o nome da nota, instrumento/faixa, início e duração, com filtro por instrumento e paginação de 20 notas por página. É possível alterar os segundos de início e duração diretamente nos campos numéricos e localizar a nota na linha do tempo. O material de origem continua disponível na biblioteca de músicas; o usuário edita uma cópia na sessão do navegador.
+
+### 🍞 BrasaPão — Menu Inicial: Abertura da Taverna
+
+A biblioteca passa a incluir uma **nova composição de menu**, separada da música de padaria *Fornada de Ouro*. É uma partitura original de **35 segundos**, com **41 eventos**, centrada em **Sol Maior**, com harpa, flautas, violinos, violoncelo, piano, marimba, glockenspiel, contrabaixo e percussão leve.
+
+Os inícios, durações, volumes e notas foram transcritos da nova partitura recebida. A indicação **Violoncelo solo** foi associada ao instrumento **Violoncelo** do catálogo VSCO 2 CE, que é a opção existente para esse timbre. O andamento de **112 BPM** foi escolhido para o projeto porque o usuário não indicou BPM nesta partitura; os eventos são programados usando os tempos absolutos informados.
+
+A composição possui oito partes: Intro – Abertura da Taverna; Tema A – Chegada do Aventureiro; Tema B – O Calor do Forno; Desenvolvimento – A Fornada; Clímax – Cheia a Taverna; Transição – Calmaria; Encerramento do Loop – O Convite; Finalização – Pronto para Jogar.
+
+Na **Biblioteca de músicas**, é possível ouvir ou clicar em **Editar esta música no estúdio** para abrir todas as notas e ajustar o arranjo. Esta versão ainda não realiza repetição automática nem garante emenda contínua; o resultado sonoro depende dos WAVs da VSCO e precisa ser testado no navegador.
