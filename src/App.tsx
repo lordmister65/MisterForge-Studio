@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import Instruments from './Instruments'
 import MedievalDemo from './MedievalDemo'
 import {prepareSongForEditor,type LibrarySong} from './scoreEditor'
+import type {ScoreSection} from './medievalScore'
 
 type Lane={id:string,name:string,volume:number,mute:boolean,solo:boolean,color:string}
 type Clip={id:string,laneId:string,name:string,buffer:AudioBuffer,start:number,gain:number,duration?:number,rate?:number,loop?:boolean,loopStart?:number,loopEnd?:number,section?:string}
@@ -78,6 +79,10 @@ export default function App(){
  const [cursor,setCursor]=useState(0)
  const [zoom,setZoom]=useState(56)
  const [bpm,setBpm]=useState(120)
+ const [projectTitle,setProjectTitle]=useState('Minha música')
+ const [projectSections,setProjectSections]=useState<ScoreSection[]>([])
+ const [noteInstrument,setNoteInstrument]=useState('Todos')
+ const [notePage,setNotePage]=useState(0)
  const [playing,setPlaying]=useState(false)
  const [busy,setBusy]=useState(false)
  const [importProgress,setImportProgress]=useState(0)
@@ -86,6 +91,7 @@ export default function App(){
  const [menu,setMenu]=useState<ContextMenu>(null)
  const [dragOverLane,setDragOverLane]=useState<string|null>(null)
  const ctxRef=useRef<AudioContext|null>(null)
+ const timelineRef=useRef<HTMLDivElement|null>(null)
  const sources=useRef<Scheduled[]>([])
  const frame=useRef(0),started=useRef(0)
  const loadRef=useRef<AbortController|null>(null)
@@ -99,6 +105,10 @@ export default function App(){
  const width=Math.max(730,Math.ceil(duration*zoom))
  const rulerStep=zoom>=65?2:zoom>=40?4:8
  const ruler=Array.from({length:Math.ceil(duration/rulerStep)+1},(_,i)=>i*rulerStep)
+ const groupedInstrumentNames=[...new Set(lanes.map(l=>l.name.replace(/ · voz \\d+$/,'')))]
+ const noteRows=clips.filter(c=>noteInstrument==='Todos'||lanes.find(l=>l.id===c.laneId)?.name.replace(/ · voz \\d+$/,'')===noteInstrument).slice().sort((a,b)=>a.start-b.start)
+ const maxNotePage=Math.max(0,Math.ceil(noteRows.length/20)-1)
+ const visibleNoteRows=noteRows.slice(Math.min(notePage,maxNotePage)*20,(Math.min(notePage,maxNotePage)+1)*20)
  cursorRef.current=cursor
 
  function stop(){
@@ -168,6 +178,7 @@ export default function App(){
    laneIds.current.clear();chordStarts.current.clear()
    for(const [name,parts] of voices)if(parts.length)laneIds.current.set(name,parts[0].id)
    setBpm(song.bpm);setZoom(12);setCursor(0)
+   setProjectTitle(song.title);setProjectSections(song.sections);setNoteInstrument('Todos');setNotePage(0)
    setActiveTab('compor')
    setMessage('"'+song.title+'" carregada! '+nextClips.length+' notas em '+nextLanes.length+' faixas. Arraste, edite e reproduza.')
   }catch(error){
@@ -307,6 +318,7 @@ export default function App(){
   if(!clips.length)return
   if(!window.confirm('Excluir todas as faixas e notas desta música?'))return
   stop();setLanes([]);setClips([]);laneIds.current.clear();chordStarts.current.clear();setCursor(0)
+  setProjectTitle('Minha música');setProjectSections([]);setNoteInstrument('Todos');setNotePage(0)
   setMessage('Projeto limpo. Escolha um instrumento para criar uma nova música.')
  }
  return <div className="studio musicStudio">
@@ -321,9 +333,9 @@ export default function App(){
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
    <section className="composition">
-    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Arraste notas para os lados ou entre faixas. Notas alinhadas no tempo tocam juntas; notas em sequência tocam uma depois da outra.</p></div><div className="trackTools"><button type="button" onClick={addEmptyLane}>＋ Nova faixa</button><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div></div>
+    <div className="workspacehead"><div><h2>🎼 {projectTitle}</h2><p>Arraste notas para os lados ou entre faixas. Notas alinhadas no tempo tocam juntas; notas em sequência tocam uma depois da outra.</p></div><div className="trackTools"><button type="button" onClick={addEmptyLane}>＋ Nova faixa</button><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div></div>
     <div className="musicTransport"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Ouvir música'}</button><button onClick={()=>{stop();setCursor(0)}}>↶ Voltar ao início</button><span className="timer">{sec(cursor)}</span><label className="tempo">♩ Velocidade <input aria-label="Batidas por minuto" type="range" min="50" max="220" step="5" value={bpm} onChange={e=>{stop();setBpm(+e.target.value)}}/> <strong>{bpm} BPM</strong></label><button className="tempoReset" title="Voltar à velocidade padrão" onClick={()=>{stop();setBpm(120)}}>120 BPM</button><label className="zoom">Zoom <input type="range" min="8" max="100" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="musicStatus" role="status">{message}</span></div>
-    <div className="timelineScroll" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('.laneRow'))e.preventDefault()}}>
+    <div className="timelineScroll" ref={timelineRef} onContextMenu={e=>{if(!(e.target as HTMLElement).closest('.laneRow'))e.preventDefault()}}>
      <div className="timelineGrid" style={{width:width+194}}>
       <div className="rulerRow"><div className="trackHeader">Instrumentos</div><div className="timeRuler" style={{width}} onPointerDown={e=>{stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(clamp((e.clientX-rect.left)/zoom,0,duration))}}>{ruler.map(t=><span className="tick" key={t} style={{left:t*zoom}}>{sec(t)}</span>)}</div></div>
       {lanes.map(lane=><div className={'laneRow '+(dragOverLane===lane.id?'laneDropTarget':'')} data-lane-id={lane.id} key={lane.id} onContextMenu={e=>{e.preventDefault();setMenu({laneId:lane.id,x:Math.min(e.clientX,window.innerWidth-185),y:Math.min(e.clientY,window.innerHeight-70)})}}>
@@ -339,6 +351,13 @@ export default function App(){
       <div className="playHead" style={{left:194+cursor*zoom}}/>
      </div>
     </div>
+    {projectSections.length>0&&<div className="songSectionNav"><strong>Ir para uma parte:</strong>{projectSections.map((part,i)=><button type="button" key={i} onClick={()=>{
+     stop();const pos=part.at*speed;setCursor(pos)
+     timelineRef.current?.scrollTo({left:Math.max(0,194+pos*zoom-65),behavior:'smooth'})
+    }}>{part.name} · {sec(part.at)}</button>)}</div>}
+    {clips.length>0&&<section className="songNoteBrowser"><div className="songNoteHeader"><h3>🎶 Notas da música</h3><span>{noteRows.length} notas encontradas</span><label>Instrumento <select value={noteInstrument} onChange={e=>{setNoteInstrument(e.target.value);setNotePage(0)}}><option value="Todos">Todos</option>{groupedInstrumentNames.map(name=><option value={name} key={name}>{name}</option>)}</select></label></div>
+    <div className="songNoteTableScroll"><table><thead><tr><th>Nota</th><th>Instrumento / faixa</th><th>Início (s)</th><th>Duração (s)</th><th></th></tr></thead><tbody>{visibleNoteRows.map(clip=><tr key={clip.id}><td><strong>{clip.name}</strong></td><td>{lanes.find(l=>l.id===clip.laneId)?.name??'Faixa'}</td><td><input type="number" min="0" step=".1" aria-label={'Início de '+clip.name} value={+(clip.start/speed).toFixed(2)} onChange={e=>{stop();setClips(cs=>cs.map(c=>c.id===clip.id?{...c,start:Math.max(0,+e.target.value)*speed}:c))}}/></td><td><input type="number" min=".1" max="12" step=".1" aria-label={'Duração de '+clip.name} value={+clipLength(clip).toFixed(2)} onChange={e=>{stop();setClips(cs=>cs.map(c=>c.id===clip.id?{...c,duration:Math.max(.1,Math.min(12,+e.target.value))}:c))}}/></td><td><button onClick={()=>{stop();setCursor(clip.start);timelineRef.current?.scrollTo({left:Math.max(0,194+clip.start*zoom-75),behavior:'smooth'})}}>Localizar</button></td></tr>)}</tbody></table></div>
+    <div className="songNotePages"><span>Página {Math.min(notePage,maxNotePage)+1} de {maxNotePage+1}</span><button disabled={notePage<=0} onClick={()=>setNotePage(p=>Math.max(0,p-1))}>Anterior</button><button disabled={notePage>=maxNotePage} onClick={()=>setNotePage(p=>Math.min(maxNotePage,p+1))}>Próxima</button></div></section>}
     <div className="compositionHint"><span>💡 <strong>Notas:</strong> arraste para cima/baixo entre faixas ou para os lados no tempo; clique para apagar.</span><span><strong>Acordes:</strong> alinhe os inícios das notas em qualquer faixa para tocar juntas.</span><span><strong>Faixas:</strong> + Nova faixa, botão × ou botão direito para excluir.</span></div>
    </section>
    </>}
