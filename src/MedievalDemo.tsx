@@ -2,12 +2,10 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {allInstruments,VSCO_BASE} from './vscoCatalog'
 import {MEDIEVAL_TITLE,MEDIEVAL_BPM,MEDIEVAL_DURATION,MEDIEVAL_INSTRUMENTS,MEDIEVAL_SCORE,MEDIEVAL_SECTIONS,type ScoreNote,type ScoreSection} from './medievalScore'
 import {BRASA_TITLE,BRASA_BPM,BRASA_DURATION,BRASA_INSTRUMENTS,BRASA_SCORE,BRASA_SECTIONS} from './brasaScore'
+import type {LibrarySong} from './scoreEditor'
 
 type SongNote=ScoreNote & {duration?:number}
-type Song={
- id:string;title:string;type:string;subtitle:string;description:string;emoji:string;
- bpm:number;duration:number;instruments:readonly string[];score:SongNote[];sections:ScoreSection[]
-}
+type Song=LibrarySong
 type Loaded={midi:number;buffer:AudioBuffer}
 const songs:Song[]=[
  {id:'vale',title:MEDIEVAL_TITLE,type:'Medieval / Fantasia',subtitle:'Uma jornada tranquila por florestas, aldeias e castelos',description:'Uma trilha original longa, com harpa, flauta e cordas, para relaxar enquanto explora um mundo de fantasia.',emoji:'🏰',bpm:MEDIEVAL_BPM,duration:MEDIEVAL_DURATION,instruments:MEDIEVAL_INSTRUMENTS,score:MEDIEVAL_SCORE,sections:MEDIEVAL_SECTIONS},
@@ -58,7 +56,7 @@ function chooseSamples(song:Song):Map<string,{midi:number;path:string}[]>{
  }
  return result
 }
-export default function MedievalDemo(){
+export default function MedievalDemo({onEdit,editing}:{onEdit:(song:LibrarySong)=>void|Promise<void>;editing:boolean}){
  const [songId,setSongId]=useState('vale')
  const song=songs.find(s=>s.id===songId)??songs[0]
  const [position,setPosition]=useState(0)
@@ -208,7 +206,7 @@ export default function MedievalDemo(){
    <span className="medievalEyebrow">✦ {song.type.toUpperCase()} · TRILHA ORIGINAL ✦</span>
    <h2>{song.emoji} {song.title}</h2>
    <p>{song.description}</p>
-   <div className="medievalFacts"><span>⏱ {clock(song.duration)}</span><span>♩ {song.bpm} BPM</span><span>🎶 {song.score.length} eventos</span><span>🎹 {song.instruments.length} instrumentos</span></div>
+   <div className="medievalFacts"><span>⏱ {clock(song.duration)}</span><span>♩ {song.bpm} BPM</span><span>🎶 {song.score.length} notas</span><span>🎹 {song.instruments.length} instrumentos</span></div><div className="libraryEditActions"><button type="button" className="primary" disabled={editing} onClick={()=>{stop(true);void onEdit(song)}}>{editing?'⏳ Preparando no editor…':'✏️ Editar esta música no estúdio'}</button><p>Abre todas as notas nas faixas do editor para você mover, ouvir, excluir ou modificar o ritmo. Os instrumentos reais são carregados quando você clicar.</p></div>
   </div>
   <div className="medievalPlayer">
    <div className="medievalControls"><button className="primary medievalPlay" disabled={loading} onClick={()=>void play()}>{loading?'Carregando…':playing?'⏸ Pausar':'▶ Ouvir música'}</button><button onClick={()=>seek(0)}>↶ Início</button><span className="medievalTime">{clock(position)} / {clock(song.duration)}</span><label className="medievalVolume">Volume <input type="range" min="0" max="1.3" step=".05" value={volume} onChange={e=>setVolume(+e.target.value)}/></label></div>
