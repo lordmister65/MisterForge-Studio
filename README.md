@@ -94,3 +94,7 @@ O botão prepara a partitura completa (O Vale das Lanternas ou Fornada de Ouro: 
 - O carregamento das amostras mostra progresso e requer internet. Uma nova abertura substitui a montagem atual após confirmação; exporte seu trabalho em WAV antes de substituir.
 
 **Limitações:** a edição trabalha com uma seleção de amostras originais por instrumento, transpondo-as conforme as notas da partitura. Eventos muito longos de instrumentos sustentados usam repetição de trechos da gravação; piano, harpa e percussões continuam soando com seu decaimento natural. A partitura montada não é salva como arquivo editável entre sessões: a exportação WAV preserva apenas o som final.
+
+### Inspeção detalhada das notas
+
+Após clicar em **Editar esta música no estúdio**, a tela também mostra o nome da composição e uma barra de capítulos clicáveis para localizar as seções de uma música longa. A tabela **Notas da música** exibe o nome da nota, instrumento/faixa, início e duração, com filtro por instrumento e paginação de 20 notas por página. É possível alterar os segundos de início e duração diretamente nos campos numéricos e localizar a nota na linha do tempo. O material de origem continua disponível na biblioteca de músicas; o usuário edita uma cópia na sessão do navegador.
