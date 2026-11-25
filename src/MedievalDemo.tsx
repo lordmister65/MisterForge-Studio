@@ -56,7 +56,7 @@ function chooseSamples(song:Song):Map<string,{midi:number;path:string}[]>{
  }
  return result
 }
-export default function MedievalDemo({onEdit,editing}:{onEdit:(song:LibrarySong)=>void|Promise<void>;editing:boolean}){
+export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song:LibrarySong)=>void|Promise<void>;editing:boolean;editProgress:number}){
  const [songId,setSongId]=useState('vale')
  const song=songs.find(s=>s.id===songId)??songs[0]
  const [position,setPosition]=useState(0)
@@ -206,7 +206,7 @@ export default function MedievalDemo({onEdit,editing}:{onEdit:(song:LibrarySong)
    <span className="medievalEyebrow">✦ {song.type.toUpperCase()} · TRILHA ORIGINAL ✦</span>
    <h2>{song.emoji} {song.title}</h2>
    <p>{song.description}</p>
-   <div className="medievalFacts"><span>⏱ {clock(song.duration)}</span><span>♩ {song.bpm} BPM</span><span>🎶 {song.score.length} notas</span><span>🎹 {song.instruments.length} instrumentos</span></div><div className="libraryEditActions"><button type="button" className="primary" disabled={editing} onClick={()=>{stop(true);void onEdit(song)}}>{editing?'⏳ Preparando no editor…':'✏️ Editar esta música no estúdio'}</button><p>Abre todas as notas nas faixas do editor para você mover, ouvir, excluir ou modificar o ritmo. Os instrumentos reais são carregados quando você clicar.</p></div>
+   <div className="medievalFacts"><span>⏱ {clock(song.duration)}</span><span>♩ {song.bpm} BPM</span><span>🎶 {song.score.length} notas</span><span>🎹 {song.instruments.length} instrumentos</span></div><div className="libraryEditActions"><button type="button" className="primary" disabled={editing} onClick={()=>{stop(true);void onEdit(song)}}>{editing?'⏳ Preparando '+editProgress+'%…':'✏️ Editar esta música no estúdio'}</button><p>Abre todas as notas nas faixas do editor para você mover, ouvir, excluir ou modificar o ritmo. Os instrumentos reais são carregados quando você clicar.</p></div>
   </div>
   <div className="medievalPlayer">
    <div className="medievalControls"><button className="primary medievalPlay" disabled={loading} onClick={()=>void play()}>{loading?'Carregando…':playing?'⏸ Pausar':'▶ Ouvir música'}</button><button onClick={()=>seek(0)}>↶ Início</button><span className="medievalTime">{clock(position)} / {clock(song.duration)}</span><label className="medievalVolume">Volume <input type="range" min="0" max="1.3" step=".05" value={volume} onChange={e=>setVolume(+e.target.value)}/></label></div>
