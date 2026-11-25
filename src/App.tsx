@@ -166,6 +166,7 @@ export default function App(){
    }
    setLanes(nextLanes);setClips(nextClips)
    laneIds.current.clear();chordStarts.current.clear()
+   for(const [name,parts] of voices)if(parts.length)laneIds.current.set(name,parts[0].id)
    setBpm(song.bpm);setZoom(12);setCursor(0)
    setActiveTab('compor')
    setMessage('"'+song.title+'" carregada! '+nextClips.length+' notas em '+nextLanes.length+' faixas. Arraste, edite e reproduza.')
