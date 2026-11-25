@@ -110,3 +110,15 @@
 .medievalFootnote{font-size:12px;line-height:1.7;color:#b9c7d5;margin-top:16px}
 @media(max-width:740px){.medievalColumns{grid-template-columns:1fr;padding:12px}.medievalPlayer{padding:15px}.medievalHero{padding:21px}.medievalTime{margin-left:0}.medievalInstrumentList{grid-template-columns:1fr 1fr}.musicMainTabs button{flex:1;min-width:170px}}
 @media(max-width:410px){.medievalInstrumentList{grid-template-columns:1fr}.medievalControls{gap:8px}}
+
+
+/* Press-and-hold instrument keys and musical tempo controls */
+.instrumentKeys.sampledKeyboard button.heldKey{transform:translateY(3px);border-bottom-width:2px;background:#bfabe6;color:#251a37;box-shadow:inset 0 0 0 2px #a884e1}
+.instrumentKeys.sampledKeyboard button.blackKey.heldKey{background:#7557a5;color:#fff}
+.instrumentKeys.sampledKeyboard button{touch-action:none;user-select:none;-webkit-user-select:none}
+.instrumentKeys.percussion button{touch-action:none;user-select:none}
+.musicTransport .tempo{display:flex;align-items:center;gap:8px;font-size:13px;color:#e4dcf6;flex-wrap:wrap}
+.musicTransport .tempo input{width:140px;accent-color:#b98eff}
+.musicTransport .tempo strong{font-variant-numeric:tabular-nums;color:#f2deab;min-width:68px}
+.musicTransport .tempoReset{padding:6px 9px;font-size:11px}
+@media(max-width:700px){.musicTransport .tempo{width:100%}.musicTransport .tempo input{flex:1}}
