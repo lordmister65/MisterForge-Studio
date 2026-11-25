@@ -59,3 +59,15 @@ Limitação: a música de exemplo é um arranjo por eventos musicais reproduzido
 **Teste recomendado:** abra Criar minha música, segure Dó por dois segundos, solte, depois segure Mi e Sol juntos. Ouça o resultado; altere o volume da faixa e reproduza novamente. Mude o BPM entre 60, 120 e 180 para conferir o andamento e a afinação.
 
 A sustentação em loop depende das características de cada sample. A primeira carga exige internet; diferenças na continuidade e na naturalidade são possíveis em gravações muito curtas ou com vibrato pronunciado.
+
+## Mover notas entre faixas — organização livre
+
+No editor musical, cada nota agora pode ser arrastada **horizontalmente** para ajustar quando começa e **verticalmente** para transferi-la entre qualquer uma das faixas existentes, mesmo que tenham nomes de instrumentos diferentes. A nota mantém seu som original; a faixa de destino controla volume, silenciar e solo.
+
+- Crie faixas vazias com o botão **＋ Nova faixa**, sem precisar gravar outra nota.
+- Segure uma nota e arraste para outra faixa; a faixa de destino fica destacada.
+- Coloque duas notas com inícios alinhados para que toquem simultaneamente, ou deixe uma começar depois da outra.
+- Clique sem arrastar para excluir uma nota; botão direito na faixa ou × para remover toda a faixa.
+- Os controles de BPM e volume continuam disponíveis.
+
+A mudança de faixa **não troca o timbre gravado** da nota: ela reorganiza a composição, não converte piano em violino. A exportação WAV respeita as notas sobrepostas e as posições da linha do tempo.
