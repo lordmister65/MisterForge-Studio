@@ -98,11 +98,3 @@ O botão prepara a partitura completa (O Vale das Lanternas ou Fornada de Ouro: 
 ### Inspeção detalhada das notas
 
 Após clicar em **Editar esta música no estúdio**, a tela também mostra o nome da composição e uma barra de capítulos clicáveis para localizar as seções de uma música longa. A tabela **Notas da música** exibe o nome da nota, instrumento/faixa, início e duração, com filtro por instrumento e paginação de 20 notas por página. É possível alterar os segundos de início e duração diretamente nos campos numéricos e localizar a nota na linha do tempo. O material de origem continua disponível na biblioteca de músicas; o usuário edita uma cópia na sessão do navegador.
-
-### 🍞 BrasaPão — Música do Menu Inicial
-
-A biblioteca também inclui **BrasaPão: Música do Menu Inicial**, na categoria **Cozy Game / Menu Inicial**, separada da música longa **Fornada de Ouro: Manhã no BrasaPão**.
-
-A versão atual reorganiza as 33 notas de base e acrescenta respostas melódicas originais para reduzir espaços vazios, criando um menu mais animado com aproximadamente **18 segundos** e **132 BPM**. As notas mantêm suas alturas e intensidades, mas os tempos e durações foram comprimidos proporcionalmente (0,75×). Usa piano vertical, glockenspiel, marimba, contrabaixo pizzicato, triângulo, flauta e pandeiro, nas seções Introdução, Ritmo A, Ritmo B, Desenvolvimento, Expansão e Finalização do Loop.
-
-A versão anterior tinha pausas longas e pouca atividade entre os acordes; a atual usa contracantos suaves e intervalos menores. Ainda não possui repetição automática sem emenda validada. Use **Editar esta música no estúdio** para abrir e mover todos os eventos da nova versão.
