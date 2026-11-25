@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import Instruments from './Instruments'
 import MedievalDemo from './MedievalDemo'
 import {prepareSongForEditor,type LibrarySong} from './scoreEditor'
@@ -105,8 +105,9 @@ export default function App(){
  const width=Math.max(730,Math.ceil(duration*zoom))
  const rulerStep=zoom>=65?2:zoom>=40?4:8
  const ruler=Array.from({length:Math.ceil(duration/rulerStep)+1},(_,i)=>i*rulerStep)
- const groupedInstrumentNames=[...new Set(lanes.map(l=>l.name.replace(/ · voz \\d+$/,'')))]
- const noteRows=clips.filter(c=>noteInstrument==='Todos'||lanes.find(l=>l.id===c.laneId)?.name.replace(/ · voz \\d+$/,'')===noteInstrument).slice().sort((a,b)=>a.start-b.start)
+ const laneClipMap=useMemo(()=>{const map=new Map<string,Clip[]>();for(const clip of clips){let row=map.get(clip.laneId);if(!row){row=[];map.set(clip.laneId,row)}row.push(clip)}return map},[clips])
+ const groupedInstrumentNames=useMemo(()=>[...new Set(lanes.map(l=>l.name.replace(/ · voz \d+$/,'')))],[lanes])
+ const noteRows=useMemo(()=>clips.filter(c=>noteInstrument==='Todos'||lanes.find(l=>l.id===c.laneId)?.name.replace(/ · voz \d+$/,'')===noteInstrument).slice().sort((a,b)=>a.start-b.start),[clips,lanes,noteInstrument])
  const maxNotePage=Math.max(0,Math.ceil(noteRows.length/20)-1)
  const visibleNoteRows=noteRows.slice(Math.min(notePage,maxNotePage)*20,(Math.min(notePage,maxNotePage)+1)*20)
  cursorRef.current=cursor
@@ -277,7 +278,7 @@ export default function App(){
   // Schedule only the coming 1.8 seconds; long songs contain thousands
   // of notes and must not create all of their Web Audio nodes up front.
   const pending=clips.filter(c=>c.start+clipLength(c)*speed>at).sort((a,b)=>a.start-b.start)
-  let next=0
+  let next=0,lastDisplay=0
   setPlaying(true)
   function tick(){
    const t=(ctx.currentTime-started.current)*speed
@@ -294,7 +295,7 @@ export default function App(){
      }
     }
    }
-   setCursor(Math.min(total,t))
+   if(ctx.currentTime-lastDisplay>=.08){setCursor(Math.min(total,t));lastDisplay=ctx.currentTime}
    if(t>=total+.5*speed){stop();setCursor(0)}
    else frame.current=requestAnimationFrame(tick)
   }
@@ -344,7 +345,7 @@ export default function App(){
         <div className="laneButtons"><button title="Silenciar faixa" className={lane.mute?'on':''} onClick={()=>changeLane(lane.id,{mute:!lane.mute})}>M</button><button title="Ouvir apenas esta faixa" className={lane.solo?'on':''} onClick={()=>changeLane(lane.id,{solo:!lane.solo})}>S</button><input title="Volume da faixa" aria-label={'Volume de '+lane.name} type="range" min="0" max="1.5" step=".05" value={lane.volume} onChange={e=>changeLane(lane.id,{volume:+e.target.value})}/></div>
        </div>
        <div className="laneCanvas" style={{width}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(Math.max(0,Math.round((e.clientX-rect.left)/zoom*10)/10))}}>
-        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(12,clipLength(clip)*speed*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir; arraste para outra faixa ou posição'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
+        {(laneClipMap.get(lane.id)??[]).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(12,clipLength(clip)*speed*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir; arraste para outra faixa ou posição'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
        </div>
       </div>)}
       {!lanes.length&&<div className="emptyStudio"><strong>Sua música começa aqui!</strong><p>Escolha um instrumento acima e toque uma nota. A primeira faixa será criada automaticamente.</p></div>}
