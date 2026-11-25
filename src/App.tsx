@@ -61,13 +61,14 @@ export default function App(){
  const [message,setMessage]=useState('Escolha um instrumento e toque uma nota para começar.')
  const [activeTab,setActiveTab]=useState<'compor'|'medieval'>('medieval')
  const [menu,setMenu]=useState<ContextMenu>(null)
+ const [dragOverLane,setDragOverLane]=useState<string|null>(null)
  const ctxRef=useRef<AudioContext|null>(null)
  const sources=useRef<Scheduled[]>([])
  const frame=useRef(0),started=useRef(0)
  const laneIds=useRef<Map<string,string>>(new Map())
  const chordStarts=useRef<Map<string,number>>(new Map())
  const cursorRef=useRef(0)
- const drag=useRef<{id:string,x:number,original:number,moved:boolean}|null>(null)
+ const drag=useRef<{id:string,x:number,y:number,original:number,fromLane:string,moved:boolean,targetLane:string|null}|null>(null)
  const speed=bpm/120
  const total=Math.max(0,...clips.map(c=>c.start+c.buffer.duration*speed))
  const duration=Math.max(12,total+3,cursor+3)
@@ -111,6 +112,12 @@ export default function App(){
   for(const [name,laneId] of laneIds.current){if(laneId===id)laneIds.current.delete(name)}
   setMessage('Faixa '+lane.name+' e suas notas excluídas.')
  }
+ function addEmptyLane(){
+  stop()
+  const id=uid()
+  setLanes(ls=>[...ls,{id,name:'Faixa '+(ls.length+1),volume:1,mute:false,solo:false,color:colors[ls.length%colors.length]}])
+  setMessage('Nova faixa criada. Arraste uma nota para ela, mesmo que seja de outro instrumento.')
+ }
  function changeLane(id:string,patch:Partial<Lane>){
   if(patch.volume!==undefined){
    // Live gain adjustment: no rescheduling, no note timing changes.
@@ -123,28 +130,45 @@ export default function App(){
  function startDrag(e:React.PointerEvent<HTMLButtonElement>,clip:Clip){
   if(e.button!==0)return
   e.preventDefault();e.stopPropagation()
-  setMenu(null)
-  drag.current={id:clip.id,x:e.clientX,original:clip.start,moved:false}
+  stop();setMenu(null)
+  drag.current={id:clip.id,x:e.clientX,y:e.clientY,original:clip.start,fromLane:clip.laneId,moved:false,targetLane:null}
  }
  useEffect(()=>{
+  // Resolve the destination from the actual row under the pointer. The note
+  // itself remains in its source row until release, preventing lost pointer events.
+  function laneAt(x:number,y:number){
+   const row=document.elementFromPoint(x,y)?.closest<HTMLElement>('[data-lane-id]')
+   return row?.dataset.laneId??null
+  }
   function move(e:PointerEvent){
    const d=drag.current
    if(!d)return
-   if(Math.abs(e.clientX-d.x)>6)d.moved=true
+   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)d.moved=true
    if(!d.moved)return
+   d.targetLane=laneAt(e.clientX,e.clientY)
+   setDragOverLane(d.targetLane)
    const pos=Math.max(0,Math.round((d.original+(e.clientX-d.x)/zoom)*10)/10)
    setClips(cs=>cs.map(c=>c.id===d.id?{...c,start:pos}:c))
   }
-  function up(){
+  function up(e:PointerEvent){
    const d=drag.current
    drag.current=null
+   setDragOverLane(null)
    if(!d)return
-   if(d.moved){setMessage('Nota reposicionada na linha do tempo.');return}
+   if(d.moved){
+    const target=laneAt(e.clientX,e.clientY)??d.targetLane
+    if(target&&target!==d.fromLane){
+     setClips(cs=>cs.map(c=>c.id===d.id?{...c,laneId:target}:c))
+     setMessage('Nota movida para outra faixa! Você pode alinhar ou sobrepor notas para tocar juntas.')
+    }else setMessage('Nota reposicionada no tempo. Arraste para cima ou para baixo para mudar de faixa.')
+    return
+   }
    removeNote(d.id)
   }
   window.addEventListener('pointermove',move)
   window.addEventListener('pointerup',up)
-  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}
+  window.addEventListener('pointercancel',up)
+  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)}
  },[zoom])
  useEffect(()=>()=>{for(const s of sources.current){try{s.source.stop()}catch{}}cancelAnimationFrame(frame.current);void ctxRef.current?.close()},[])
  useEffect(()=>{
@@ -203,25 +227,25 @@ export default function App(){
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
    <section className="composition">
-    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Segure uma tecla para sustentar · clique na nota para apagar · arraste para mover · ajuste BPM para mudar a velocidade.</p></div><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div>
+    <div className="workspacehead"><div><h2>🎼 Minha música</h2><p>Arraste notas para os lados ou entre faixas. Notas alinhadas no tempo tocam juntas; notas em sequência tocam uma depois da outra.</p></div><div className="trackTools"><button type="button" onClick={addEmptyLane}>＋ Nova faixa</button><span className="musicCount">{lanes.length} faixas · {clips.length} notas</span></div></div>
     <div className="musicTransport"><button className="primary" onClick={play} disabled={!clips.length}>{playing?'■ Parar':'▶ Ouvir música'}</button><button onClick={()=>{stop();setCursor(0)}}>↶ Voltar ao início</button><span className="timer">{sec(cursor)}</span><label className="tempo">♩ Velocidade <input aria-label="Batidas por minuto" type="range" min="50" max="220" step="5" value={bpm} onChange={e=>{stop();setBpm(+e.target.value)}}/> <strong>{bpm} BPM</strong></label><button className="tempoReset" title="Voltar à velocidade padrão" onClick={()=>{stop();setBpm(120)}}>120 BPM</button><label className="zoom">Zoom <input type="range" min="24" max="100" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><span className="musicStatus" role="status">{message}</span></div>
     <div className="timelineScroll" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('.laneRow'))e.preventDefault()}}>
      <div className="timelineGrid" style={{width:width+194}}>
       <div className="rulerRow"><div className="trackHeader">Instrumentos</div><div className="timeRuler" style={{width}} onPointerDown={e=>{stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(clamp((e.clientX-rect.left)/zoom,0,duration))}}>{ruler.map(t=><span className="tick" key={t} style={{left:t*zoom}}>{sec(t)}</span>)}</div></div>
-      {lanes.map(lane=><div className="laneRow" key={lane.id} onContextMenu={e=>{e.preventDefault();setMenu({laneId:lane.id,x:Math.min(e.clientX,window.innerWidth-185),y:Math.min(e.clientY,window.innerHeight-70)})}}>
+      {lanes.map(lane=><div className={'laneRow '+(dragOverLane===lane.id?'laneDropTarget':'')} data-lane-id={lane.id} key={lane.id} onContextMenu={e=>{e.preventDefault();setMenu({laneId:lane.id,x:Math.min(e.clientX,window.innerWidth-185),y:Math.min(e.clientY,window.innerHeight-70)})}}>
        <div className="laneControls">
         <div className="laneTitle"><span className="laneDot" style={{background:lane.color}}/><strong title={lane.name}>{lane.name}</strong><button className="deleteLane" title={'Excluir faixa '+lane.name} aria-label={'Excluir faixa '+lane.name} onClick={()=>removeLane(lane.id)}>×</button></div>
         <div className="laneButtons"><button title="Silenciar faixa" className={lane.mute?'on':''} onClick={()=>changeLane(lane.id,{mute:!lane.mute})}>M</button><button title="Ouvir apenas esta faixa" className={lane.solo?'on':''} onClick={()=>changeLane(lane.id,{solo:!lane.solo})}>S</button><input title="Volume da faixa" aria-label={'Volume de '+lane.name} type="range" min="0" max="1.5" step=".05" value={lane.volume} onChange={e=>changeLane(lane.id,{volume:+e.target.value})}/></div>
        </div>
        <div className="laneCanvas" style={{width}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;stop();const rect=e.currentTarget.getBoundingClientRect();setCursor(Math.max(0,Math.round((e.clientX-rect.left)/zoom*10)/10))}}>
-        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(55,clip.buffer.duration*speed*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir, arraste para mover'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
+        {clips.filter(c=>c.laneId===lane.id).map(clip=><button key={clip.id} type="button" className="musicNote" style={{left:clip.start*zoom,width:Math.max(55,clip.buffer.duration*speed*zoom),background:lane.color}} onPointerDown={e=>startDrag(e,clip)} title={clip.name+' — clique para excluir; arraste para outra faixa ou posição'}><span className="musicNoteName">♪ {clip.name}</span><span className="musicNoteDelete">×</span></button>)}
        </div>
       </div>)}
       {!lanes.length&&<div className="emptyStudio"><strong>Sua música começa aqui!</strong><p>Escolha um instrumento acima e toque uma nota. A primeira faixa será criada automaticamente.</p></div>}
       <div className="playHead" style={{left:194+cursor*zoom}}/>
      </div>
     </div>
-    <div className="compositionHint"><span>💡 <strong>Notas:</strong> clique para remover, arraste para reposicionar.</span><span><strong>Faixas:</strong> botão × ou botão direito → Excluir faixa.</span></div>
+    <div className="compositionHint"><span>💡 <strong>Notas:</strong> arraste para cima/baixo entre faixas ou para os lados no tempo; clique para apagar.</span><span><strong>Acordes:</strong> alinhe os inícios das notas em qualquer faixa para tocar juntas.</span><span><strong>Faixas:</strong> + Nova faixa, botão × ou botão direito para excluir.</span></div>
    </section>
    </>}
   </main>
