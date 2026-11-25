@@ -122,3 +122,12 @@
 .musicTransport .tempo strong{font-variant-numeric:tabular-nums;color:#f2deab;min-width:68px}
 .musicTransport .tempoReset{padding:6px 9px;font-size:11px}
 @media(max-width:700px){.musicTransport .tempo{width:100%}.musicTransport .tempo input{flex:1}}
+
+
+/* Drag notes freely between music tracks */
+.trackTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.trackTools button{background:#53416f;border:1px solid #9b80c8;font-weight:700;padding:9px 13px}
+.musicStudio .laneDropTarget .laneCanvas{background-color:#35446a;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 111px,#bfa1f133 112px);box-shadow:inset 0 0 0 2px #c49fff}
+.musicStudio .laneDropTarget .laneControls{background:#544276;box-shadow:inset 0 0 0 2px #c49fff}
+.musicStudio .musicNote{user-select:none;-webkit-user-select:none}
+@media(max-width:730px){.trackTools{width:100%}.trackTools button{flex:1}}
