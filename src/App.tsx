@@ -328,7 +328,7 @@ export default function App(){
    <div className="headtools"><button onClick={clearAll} disabled={!clips.length}>Nova música</button><button className="primary" onClick={()=>void exportAudio()} disabled={!clips.length||busy}>{busy?'Exportando…':'⬇ Baixar música WAV'}</button></div>
   </header>
   <main className="musicContent">
-   <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🏰 Música medieval de exemplo</button></nav>
+   <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🎼 Biblioteca de músicas</button></nav>
    {activeTab==='medieval'?<MedievalDemo onEdit={editLibrarySong} editing={busy} editProgress={importProgress} />:<>
    {busy&&<div className="importBanner" role="status">Preparando música para edição: {importProgress}%</div>}
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
