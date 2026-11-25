@@ -69,3 +69,44 @@
  .musicStatus{min-width:100%}
  .compositionHint{padding:0 12px 15px}
 }
+
+
+/* Medieval soundscape listening room */
+.musicMainTabs{display:flex;gap:9px;margin:3px 0 18px;flex-wrap:wrap}
+.musicMainTabs button{padding:13px 18px;border:1px solid #59617a;border-radius:12px;background:#263146;font-size:14px;font-weight:700}
+.musicMainTabs button.active{border-color:#c0a1ff;background:linear-gradient(110deg,#60417f,#3b466f);box-shadow:0 4px 22px #38285755}
+.medievalDemo{max-width:1180px;margin:0 auto 16px;color:#e6e6f5}
+.medievalHero{border:1px solid #877151;background:radial-gradient(ellipse at 80% 10%,#755c3840,transparent 45%),linear-gradient(140deg,#2f3742,#242735 58%,#283748);padding:clamp(20px,4vw,38px);border-radius:16px 16px 0 0}
+.medievalEyebrow{letter-spacing:2px;color:#e4c88e;font-size:11px;font-weight:800}
+.medievalHero h2{font-family:Georgia,serif;font-size:clamp(28px,4vw,45px);margin:12px 0 13px;color:#fbe5b8}
+.medievalHero p{color:#d7d5cc;max-width:780px;line-height:1.8;font-size:14px}
+.medievalFacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.medievalFacts span{background:#e3c99013;border:1px solid #ac875c66;border-radius:24px;padding:7px 11px;font-size:12px}
+.medievalPlayer{padding:22px;background:#252c3c;border:1px solid #665e66;border-top:0}
+.medievalControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.medievalPlay{background:#896345;border-color:#dfb778;min-width:170px;padding:13px}
+.medievalTime{font-family:monospace;font-size:16px;color:#f2deb8;margin-left:auto;font-variant-numeric:tabular-nums}
+.medievalVolume{display:flex;align-items:center;gap:8px;font-size:12px;color:#d5d9e5}
+.medievalVolume input{width:105px}
+.medievalSeek{display:block;width:100%;margin-top:21px;accent-color:#c9a16c}
+.medievalLoading{position:relative;overflow:hidden;height:26px;margin-top:15px;background:#161e2c;border-radius:8px}
+.medievalLoading>div{height:100%;background:#ab8952;transition:width .3s}
+.medievalLoading span{position:absolute;inset:0;text-align:center;line-height:26px;color:white;text-shadow:0 1px 3px black;font-size:11px}
+.medievalStatus{min-height:20px;font-size:13px;color:#f0dba9}
+.medievalDisclaimer{font-size:11px;color:#aeb9c6;line-height:1.6}
+.medievalColumns{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;background:#202836;border:1px solid #495466;border-top:0;border-radius:0 0 16px 16px;padding:22px}
+.medievalColumns h3{font-size:17px;color:#ebdbbd;margin:2px 0 13px;font-family:Georgia,serif}
+.medievalChapters{display:grid;gap:7px}
+.medievalChapters button{display:flex;text-align:left;align-items:center;gap:11px;background:#2b3547;border-color:#485569;padding:11px 12px}
+.medievalChapters button.active{background:#514332;border-color:#c4a474}
+.medievalChapterNumber{font:700 21px Georgia,serif;color:#e2bd82}
+.medievalChapters button>span:nth-child(2){display:grid;gap:2px;flex:1}
+.medievalChapters small{font-size:11px;color:#bfc6d2}
+.medievalChapters em{font-style:normal;font-size:12px;color:#e6d9b9;font-variant-numeric:tabular-nums}
+.medievalInstrumentList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.medievalInstrumentList div{display:flex;align-items:center;gap:9px;background:#2e3849;padding:12px 10px;border-radius:9px}
+.medievalInstrumentList span{font-size:19px}
+.medievalInstrumentList strong{font-size:12px}
+.medievalFootnote{font-size:12px;line-height:1.7;color:#b9c7d5;margin-top:16px}
+@media(max-width:740px){.medievalColumns{grid-template-columns:1fr;padding:12px}.medievalPlayer{padding:15px}.medievalHero{padding:21px}.medievalTime{margin-left:0}.medievalInstrumentList{grid-template-columns:1fr 1fr}.musicMainTabs button{flex:1;min-width:170px}}
+@media(max-width:410px){.medievalInstrumentList{grid-template-columns:1fr}.medievalControls{gap:8px}}
