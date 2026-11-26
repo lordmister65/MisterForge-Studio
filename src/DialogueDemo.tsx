@@ -1,3 +1,4 @@
+import {exportDialogueZip} from './exportDialogueZip'
 import {useEffect,useRef,useState} from 'react'
 import {allInstruments,type SampleInstrument} from './vscoCatalog'
 import {loadInstrument} from './instrumentAudio'
@@ -137,6 +138,7 @@ export default function DialogueDemo(){
  const engine=useRef<DialogueBlips>(new DialogueBlips()).current
  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const [line,setLine]=useState(0),[finished,setFinished]=useState(false)
+ const [zipBusy,setZipBusy]=useState(false),[zipStatus,setZipStatus]=useState('')
  const item=falas[line]
  useEffect(()=>()=>{void engine.close()},[engine])
  async function begin(){
@@ -145,11 +147,20 @@ export default function DialogueDemo(){
   catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar os samples.')}
   finally{setBusy(false)}
  }
+ async function downloadZip(){
+  setZipBusy(true);setZipStatus('Preparando exportação…')
+  try{await exportDialogueZip(setZipStatus)}
+  catch(error){setZipStatus('Falha na exportação: '+(error instanceof Error?error.message:'erro inesperado'))}
+  finally{setZipBusy(false)}
+ }
  function next(){engine.stop();setFinished(false);setLine(i=>(i+1)%falas.length)}
  return <section className="brasaDemo">
   <h2>🥐 BrasaPão — Vozes dos personagens</h2>
   <p>Não é narração nem música: cada letra faz um toque bem curto do instrumento real do NPC. Espaços e pontuação ficam silenciosos.</p>
-  <button className="primary" type="button" onClick={exportDialogues}>⬇ Exportar diálogos (JSON)</button>\n  <div className="brasaVoiceChips"><span>✨ Glockenspiel · C6 D6 E6</span><span>🎶 Xilofone · G5 A5 C6</span><span>🌿 Marimba · C4 D4 E4</span></div>
+  <button className="primary" type="button" onClick={exportDialogues}>⬇ Exportar diálogos (JSON)</button>
+  <button className="primary" type="button" disabled={zipBusy} onClick={()=>void downloadZip()}>{zipBusy?'Preparando ZIP…':'⬇ Exportar para jogo (ZIP completo)'}</button>
+  {zipStatus&&<p role="status">{zipStatus}</p>}
+  <div className="brasaVoiceChips"><span>✨ Glockenspiel · C6 D6 E6</span><span>🎶 Xilofone · G5 A5 C6</span><span>🌿 Marimba · C4 D4 E4</span></div>
   {!ready?<div className="brasaStart"><button className="primary" disabled={busy} onClick={()=>void begin()}>{busy?'Carregando instrumentos…':'▶ Experimentar diálogo'}</button>{error&&<p role="alert">{error}</p>}</div>:
   <><CaixaDialogo key={line} texto={item.text} perfilVoz={item.profile} nomeNPC={item.npc} engine={engine} onComplete={()=>setFinished(true)}/><button className="primary" onClick={next} disabled={!finished}>Próxima fala →</button></>}
   <p className="hint">Samples acústicos do catálogo VSCO 2 Community Edition (CC0). O áudio começa após clicar em Experimentar diálogo.</p>
