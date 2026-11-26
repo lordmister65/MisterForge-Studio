@@ -1,1 +1,10 @@
 .brasaDemo{padding:22px;max-width:880px;margin:20px auto;background:#fff9ed;color:#55351c;border:2px solid #d9a56a;border-radius:20px}.brasaDemo h2{margin:0 0 8px}.brasaVoiceChips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.brasaVoiceChips span{background:#f3dfbc;padding:8px 12px;border-radius:20px;font-size:13px}.brasaStart{padding:16px 0}.brasaDialogue{position:relative;background:#fff0cf;border:4px solid #87542e;border-radius:20px;box-shadow:0 6px 0 #5d3a25;padding:30px 22px 16px;margin:32px 0 22px;cursor:pointer;min-height:160px;outline-offset:5px}.brasaDialogue:focus-visible{outline:3px solid #c5803e}.brasaDialogueName{position:absolute;top:-19px;left:20px;background:#af6a38;color:#fff8e9;border:3px solid #87542e;border-radius:12px;padding:6px 16px}.brasaDialogueText{min-height:76px;font-size:clamp(17px,2.5vw,23px);font-weight:600;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.brasaDialogueHint{display:block;text-align:right;color:#90613e}.brasaCaret{animation:brasaBlink .65s steps(1) infinite}@keyframes brasaBlink{50%{opacity:0}}
+.brasaEditor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;padding:18px;background:#f7e8ce;border:1px solid #d6af80;border-radius:16px}
+.brasaEditor h3,.brasaEditor p,.brasaEditor label:has(textarea),.brasaEditorActions{grid-column:1/-1}
+.brasaEditor h3{margin:0}.brasaEditor p{margin:0;color:#775335}
+.brasaEditor label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.brasaEditor input,.brasaEditor select,.brasaEditor textarea{box-sizing:border-box;width:100%;padding:9px 10px;font:inherit;border:1px solid #bc9269;border-radius:9px;background:#fffbf3;color:#4d301c}
+.brasaEditorActions{display:flex;gap:10px;flex-wrap:wrap}
+.brasaEditorActions button{padding:9px 14px;border:1px solid #aa7847;border-radius:10px;background:#fff4e1;color:#55351c;cursor:pointer}
+.brasaEditorActions button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.brasaEditor{grid-template-columns:1fr}.brasaEditor h3,.brasaEditor p,.brasaEditor label:has(textarea),.brasaEditorActions{grid-column:1}}
