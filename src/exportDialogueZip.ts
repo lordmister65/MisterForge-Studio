@@ -147,7 +147,7 @@ export async function exportDialogueZip(onProgress?:(message:string)=>void,optio
  const prefix='BrasaPao-Dialogos/'
  const files:{name:string;data:Uint8Array}[]=[]
  const add=(path:string,content:string)=>files.push({name:prefix+path,data:encode.encode(content)})
- const component=dialogueSource.slice(0,dialogueSource.indexOf('const falas:')).replace(/^import \{exportDialogueZip\} from '\.\/exportDialogueZip'\r?\n/m,'')
+ const component=dialogueSource.slice(0,dialogueSource.indexOf('export type DialogueLine=')).replace(/^import \{exportDialogueZip\} from '\.\/exportDialogueZip'\r?\n/m,'').replace(/^import type \{LibrarySong\} from '\.\/scoreEditor'\r?\n/m,'')
  if(!component.includes('export function CaixaDialogo'))throw new Error('Componente não localizado')
  add('src/brasapao-dialogue/CaixaDialogo.tsx',component.replace('./DialogueDemo.css','./CaixaDialogo.css'))
  add('src/brasapao-dialogue/CaixaDialogo.css',cssSource)
