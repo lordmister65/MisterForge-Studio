@@ -1,5 +1,4 @@
-import {allInstruments,type SampleInstrument} from './vscoCatalog'
-import {VSCO_BASE} from './vscoCatalog'
+import {allInstruments,VSCO_BASE} from './vscoCatalog'
 import dialogueSource from './DialogueDemo.tsx?raw'
 import audioSource from './instrumentAudio.ts?raw'
 import cssSource from './DialogueDemo.css?raw'
@@ -99,18 +98,18 @@ Pacote pronto para projetos React + TypeScript (Vite). O sistema não gera fala 
 cada letra reproduz um sample curto do Glockenspiel, Xilofone ou Marimba.
 
 ## Instalação
-1. Copie `src/brasapao-dialogue/` para o seu projeto em `src/`.
-2. Copie `public/brasapao-dialogue/` para a pasta `public/` do seu projeto.
-3. Use `Exemplo.tsx` como exemplo; importe `CaixaDialogo` e `DialogueBlips`.
-4. Inicie o AudioContext após um clique do jogador com `audio.unlock()`,
-   depois `audio.prepare(perfil)` antes de começar a mostrar o texto.
-5. Passe `texto`, `perfilVoz`, `velocidadeMs`, `onComplete`, `nomeNPC` e `engine`.
-6. O arquivo `brasapao-dialogos.json` contém as falas e perfis demonstrativos.
+1. Copie \`src/brasapao-dialogue/\` para o seu projeto em \`src/\`.
+2. Copie \`public/brasapao-dialogue/\` para a pasta \`public/\` do seu projeto.
+3. Use \`Exemplo.tsx\` como exemplo; importe \`CaixaDialogo\` e \`DialogueBlips\`.
+4. Inicie o AudioContext após um clique do jogador com \`audio.unlock()\`,
+   depois \`audio.prepare(perfil)\` antes de começar a mostrar o texto.
+5. Passe \`texto\`, \`perfilVoz\`, \`velocidadeMs\`, \`onComplete\`, \`nomeNPC\` e \`engine\`.
+6. O arquivo \`brasapao-dialogos.json\` contém as falas e perfis demonstrativos.
 
 ## Notas
 - Os WAVs estão incluídos: o jogo não precisa acessar o GitHub para reproduzi-los.
-- Os caminhos usam `/brasapao-dialogue/` (raiz do site). Se o jogo
-  for publicado num subdiretório, ajuste `VSCO_BASE` em `vscoCatalog.ts`.
+- Os caminhos usam \`/brasapao-dialogue/\` (raiz do site). Se o jogo
+  for publicado num subdiretório, ajuste \`VSCO_BASE\` em \`vscoCatalog.ts\`.
 - Ajuste os personagens e as falas no seu jogo; os exemplos são demonstrativos.
 - As notas são MIDI: C6 D6 E6, G5 A5 C6, C4 D4 E4.
 - Clique na caixa revela o texto inteiro e interrompe o som.
@@ -124,18 +123,18 @@ export async function exportDialogueZip(onProgress?:(message:string)=>void):Prom
   return instrument
  })
  const sources=new Map<string,Uint8Array>()
- const needed=new Map<string,{instrument:SampleInstrument;path:string}>()
+ const needed=new Set<string>()
  for(const profile of Object.values(profiles)){
   const instrument=instruments.find(i=>i.name===profile.name)!
   const notes=instrument.samples.map(s=>({...s,midi:midi(s.note)})).filter((s):s is {note:string;path:string;midi:number}=>s.midi!==null)
   if(notes.length===0)throw new Error('Sem samples: '+profile.name)
   for(const wanted of profile.notes){
    const nearest=notes.reduce((best,s)=>Math.abs(s.midi-wanted)<Math.abs(best.midi-wanted)?s:best)
-   needed.set(nearest.path,{instrument,path:nearest.path})
+   needed.add(nearest.path)
   }
  }
  let done=0
- for(const path of needed.keys()){
+ for(const path of needed){
   onProgress?.('Baixando samples reais: '+done+' de '+needed.size)
   const url=VSCO_BASE+path.split('/').map(encodeURIComponent).join('/')
   const res=await fetch(url)
