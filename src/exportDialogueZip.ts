@@ -152,8 +152,7 @@ export async function exportDialogueZip(onProgress?:(message:string)=>void,optio
  add('src/brasapao-dialogue/CaixaDialogo.tsx',component.replace('./DialogueDemo.css','./CaixaDialogo.css'))
  add('src/brasapao-dialogue/CaixaDialogo.css',cssSource)
  add('src/brasapao-dialogue/instrumentAudio.ts',audioSource)
- add('src/brasapao-dialogue/vscoCatalog.ts',types+JSON.stringify(instruments,null,2)+';
-')
+ add('src/brasapao-dialogue/vscoCatalog.ts',types+JSON.stringify(instruments,null,2)+';\n')
  add('src/brasapao-dialogue/Exemplo.tsx',usage.replace(/const falas:[\s\S]*?\nexport default function Exemplo/,()=>`const falas:${'{'}nomeNPC:string;perfilVoz:PerfilVoz;texto:string${'}'}[]=${JSON.stringify(options?.falas??lines,null,2)}\nexport default function Exemplo`))
  add('brasapao-dialogos.json',JSON.stringify({format:'brasapao-dialogue',version:1,velocidadeMs:options?.velocidadeMs??45,perfis:profiles,falas:options?.falas??lines},null,2))
  add('README.md',readme)
