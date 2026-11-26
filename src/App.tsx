@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import Instruments from './Instruments'
+import DialogueDemo from './DialogueDemo'
 import MedievalDemo from './MedievalDemo'
 import {prepareSongForEditor,type LibrarySong} from './scoreEditor'
 import type {ScoreSection} from './medievalScore'
@@ -87,7 +88,7 @@ export default function App(){
  const [busy,setBusy]=useState(false)
  const [importProgress,setImportProgress]=useState(0)
  const [message,setMessage]=useState('Escolha um instrumento e toque uma nota para começar.')
- const [activeTab,setActiveTab]=useState<'compor'|'medieval'>('medieval')
+ const [activeTab,setActiveTab]=useState<'compor'|'medieval'|'dialogos'>('medieval')
  const [menu,setMenu]=useState<ContextMenu>(null)
  const [dragOverLane,setDragOverLane]=useState<string|null>(null)
  const ctxRef=useRef<AudioContext|null>(null)
@@ -328,8 +329,8 @@ export default function App(){
    <div className="headtools"><button onClick={clearAll} disabled={!clips.length}>Nova música</button><button className="primary" onClick={()=>void exportAudio()} disabled={!clips.length||busy}>{busy?'Exportando…':'⬇ Baixar música WAV'}</button></div>
   </header>
   <main className="musicContent">
-   <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🎼 Biblioteca de músicas</button></nav>
-   {activeTab==='medieval'?<MedievalDemo onEdit={editLibrarySong} editing={busy} editProgress={importProgress} />:<>
+   <nav className="musicMainTabs" aria-label="Áreas do estúdio"><button className={activeTab==='compor'?'active':''} onClick={()=>{stop();setActiveTab('compor')}}>🎹 Criar minha música</button><button className={activeTab==='medieval'?'active':''} onClick={()=>{stop();setActiveTab('medieval')}}>🎼 Biblioteca de músicas</button><button className={activeTab==='dialogos'?'active':''} onClick={()=>{stop();setActiveTab('dialogos')}}>💬 Diálogos BrasaPão</button></nav>
+   {activeTab==='medieval'?<MedievalDemo onEdit={editLibrarySong} editing={busy} editProgress={importProgress} />:activeTab==='dialogos'?<DialogueDemo/>:<>
    {busy&&<div className="importBanner" role="status">Preparando música para edição: {importProgress}%</div>}
    <div className="steps"><span><b>1</b> Escolha um instrumento</span><span><b>2</b> Toque as notas</span><span><b>3</b> Organize sua música</span><span><b>4</b> Baixe em WAV</span></div>
    <Instruments onNote={onInstrument}/>
