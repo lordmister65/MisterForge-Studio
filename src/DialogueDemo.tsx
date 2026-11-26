@@ -115,15 +115,16 @@ export function CaixaDialogo({texto,perfilVoz,velocidadeMs=45,onComplete,nomeNPC
   <small className="brasaDialogueHint">{count===chars.length?'▼ Próxima fala':'Clique para completar'}</small>
  </div>
 }
-const falas:{npc:string;profile:PerfilVoz;text:string}[]=[
+export type DialogueLine={npc:string;profile:PerfilVoz;text:string}
+const defaultFalas:DialogueLine[]=[
  {npc:'Bento, o Padeiro',profile:'xilofone',text:'Bom dia! O forno está quentinho. Vamos preparar os pães?'},
  {npc:'Lia, a Cliente',profile:'glockenspiel',text:'Oba! Que cheiro gostoso... Quero dois pãezinhos, por favor!'},
  {npc:'Seu Ambrósio',profile:'marimba',text:'Ah, meu jovem... Um bom pão precisa de tempo e carinho.'}
 ]
-function exportDialogues(){
+function exportDialogues(falas:DialogueLine[],velocidadeMs:number){
  const payload={
   format:'brasapao-dialogue',version:1,
-  velocidadeMs:45,
+  velocidadeMs,
   perfis:Object.fromEntries(Object.entries(config).map(([id,v])=>[id,{instrumento:v.name,notas:v.notes,volume:v.volume}])),
   falas:falas.map(f=>({nomeNPC:f.npc,perfilVoz:f.profile,texto:f.text}))
  }
@@ -137,6 +138,8 @@ function exportDialogues(){
 export default function DialogueDemo(){
  const engine=useRef<DialogueBlips>(new DialogueBlips()).current
  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [falas,setFalas]=useState<DialogueLine[]>(()=>defaultFalas.map(f=>({...f})))
+ const [velocidadeMs,setVelocidadeMs]=useState(45)
  const [line,setLine]=useState(0),[finished,setFinished]=useState(false)
  const [zipBusy,setZipBusy]=useState(false),[zipStatus,setZipStatus]=useState('')
  const item=falas[line]
@@ -149,20 +152,24 @@ export default function DialogueDemo(){
  }
  async function downloadZip(){
   setZipBusy(true);setZipStatus('Preparando exportação…')
-  try{await exportDialogueZip(setZipStatus)}
+  try{await exportDialogueZip(setZipStatus,{falas:falas.map(f=>({nomeNPC:f.npc,perfilVoz:f.profile,texto:f.text})),velocidadeMs})}
   catch(error){setZipStatus('Falha na exportação: '+(error instanceof Error?error.message:'erro inesperado'))}
   finally{setZipBusy(false)}
  }
  function next(){engine.stop();setFinished(false);setLine(i=>(i+1)%falas.length)}
+ function edit(patch:Partial<DialogueLine>){engine.stop();setFinished(false);setFalas(current=>current.map((f,i)=>i===line?{...f,...patch}:f))}
+ function addLine(){engine.stop();setFinished(false);setFalas(current=>[...current,{npc:'Novo personagem',profile:'xilofone',text:'Olá!'}]);setLine(falas.length)}
+ function removeLine(){if(falas.length===1)return;engine.stop();setFinished(false);setFalas(current=>current.filter((_,i)=>i!==line));setLine(0)}
  return <section className="brasaDemo">
   <h2>🥐 BrasaPão — Vozes dos personagens</h2>
   <p>Não é narração nem música: cada letra faz um toque bem curto do instrumento real do NPC. Espaços e pontuação ficam silenciosos.</p>
-  <button className="primary" type="button" onClick={exportDialogues}>⬇ Exportar diálogos (JSON)</button>
+  <button className="primary" type="button" onClick={()=>exportDialogues(falas,velocidadeMs)}>⬇ Exportar diálogos (JSON)</button>
   <button className="primary" type="button" disabled={zipBusy} onClick={()=>void downloadZip()}>{zipBusy?'Preparando ZIP…':'⬇ Exportar para jogo (ZIP completo)'}</button>
   {zipStatus&&<p role="status">{zipStatus}</p>}
+  <div className="brasaEditor"><h3>✏️ Editar diálogo no estúdio</h3><p>Edite a fala, o personagem e o instrumento. As alterações serão usadas no JSON e no ZIP.</p><label>Fala<select value={line} onChange={e=>{engine.stop();setFinished(false);setLine(Number(e.target.value))}}>{falas.map((f,i)=><option key={i} value={i}>{i+1} — {f.npc}</option>)}</select></label><label>Nome do NPC<input value={item.npc} maxLength={100} onChange={e=>edit({npc:e.target.value})}/></label><label>Instrumento<select value={item.profile} onChange={e=>edit({profile:e.target.value as PerfilVoz})}><option value="xilofone">Xilofone</option><option value="glockenspiel">Glockenspiel</option><option value="marimba">Marimba</option></select></label><label>Texto<textarea rows={3} maxLength={2000} value={item.text} onChange={e=>edit({text:e.target.value})}/></label><label>Velocidade (ms/letra)<input type="number" min={10} max={300} value={velocidadeMs} onChange={e=>setVelocidadeMs(Math.max(10,Math.min(300,Number(e.target.value)||45)))}/></label><div className="brasaEditorActions"><button type="button" onClick={addLine}>＋ Adicionar fala</button><button type="button" disabled={falas.length===1} onClick={removeLine}>Excluir fala</button></div></div>
   <div className="brasaVoiceChips"><span>✨ Glockenspiel · C6 D6 E6</span><span>🎶 Xilofone · G5 A5 C6</span><span>🌿 Marimba · C4 D4 E4</span></div>
   {!ready?<div className="brasaStart"><button className="primary" disabled={busy} onClick={()=>void begin()}>{busy?'Carregando instrumentos…':'▶ Experimentar diálogo'}</button>{error&&<p role="alert">{error}</p>}</div>:
-  <><CaixaDialogo key={line} texto={item.text} perfilVoz={item.profile} nomeNPC={item.npc} engine={engine} onComplete={()=>setFinished(true)}/><button className="primary" onClick={next} disabled={!finished}>Próxima fala →</button></>}
+  <><CaixaDialogo key={line+'-'+item.text+'-'+item.profile+'-'+velocidadeMs} texto={item.text} perfilVoz={item.profile} velocidadeMs={velocidadeMs} nomeNPC={item.npc} engine={engine} onComplete={()=>setFinished(true)}/><button className="primary" onClick={next} disabled={!finished}>Próxima fala →</button></>}
   <p className="hint">Samples acústicos do catálogo VSCO 2 Community Edition (CC0). O áudio começa após clicar em Experimentar diálogo.</p>
  </section>
 }
