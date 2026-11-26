@@ -116,7 +116,8 @@ cada letra reproduz um sample curto do Glockenspiel, Xilofone ou Marimba.
 - Samples reais obtidos de VSCO 2 Community Edition (CC0).
   Fonte: https://github.com/sgossner/VSCO-2-CE
 `;
-export async function exportDialogueZip(onProgress?:(message:string)=>void):Promise<void>{
+export type ExportDialogueOptions={falas:{nomeNPC:string;perfilVoz:VoiceProfile;texto:string}[];velocidadeMs:number}
+export async function exportDialogueZip(onProgress?:(message:string)=>void,options?:ExportDialogueOptions):Promise<void>{
  const instruments=Object.values(profiles).map(p=>{
   const instrument=allInstruments.find(i=>i.name===p.name)
   if(!instrument)throw new Error('Instrumento não encontrado: '+p.name)
@@ -153,8 +154,8 @@ export async function exportDialogueZip(onProgress?:(message:string)=>void):Prom
  add('src/brasapao-dialogue/instrumentAudio.ts',audioSource)
  add('src/brasapao-dialogue/vscoCatalog.ts',types+JSON.stringify(instruments,null,2)+';
 ')
- add('src/brasapao-dialogue/Exemplo.tsx',usage)
- add('brasapao-dialogos.json',JSON.stringify({format:'brasapao-dialogue',version:1,velocidadeMs:45,perfis:profiles,falas:lines},null,2))
+ add('src/brasapao-dialogue/Exemplo.tsx',usage.replace(/const falas:[\s\S]*?\nexport default function Exemplo/,()=>`const falas:${'{'}nomeNPC:string;perfilVoz:PerfilVoz;texto:string${'}'}[]=${JSON.stringify(options?.falas??lines,null,2)}\nexport default function Exemplo`))
+ add('brasapao-dialogos.json',JSON.stringify({format:'brasapao-dialogue',version:1,velocidadeMs:options?.velocidadeMs??45,perfis:profiles,falas:options?.falas??lines},null,2))
  add('README.md',readme)
  for(const [path,data] of sources)files.push({name:prefix+'public/brasapao-dialogue/'+path,data})
  const blob=createZip(files)
