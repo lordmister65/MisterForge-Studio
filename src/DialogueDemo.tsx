@@ -119,6 +119,20 @@ const falas:{npc:string;profile:PerfilVoz;text:string}[]=[
  {npc:'Lia, a Cliente',profile:'glockenspiel',text:'Oba! Que cheiro gostoso... Quero dois pãezinhos, por favor!'},
  {npc:'Seu Ambrósio',profile:'marimba',text:'Ah, meu jovem... Um bom pão precisa de tempo e carinho.'}
 ]
+function exportDialogues(){
+ const payload={
+  format:'brasapao-dialogue',version:1,
+  velocidadeMs:45,
+  perfis:Object.fromEntries(Object.entries(config).map(([id,v])=>[id,{instrumento:v.name,notas:v.notes,volume:v.volume}])),
+  falas:falas.map(f=>({nomeNPC:f.npc,perfilVoz:f.profile,texto:f.text}))
+ }
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})
+ const url=URL.createObjectURL(blob)
+ const anchor=document.createElement('a')
+ anchor.href=url;anchor.download='brasapao-dialogos.json'
+ document.body.appendChild(anchor);anchor.click();anchor.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
 export default function DialogueDemo(){
  const engine=useRef<DialogueBlips>(new DialogueBlips()).current
  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
@@ -135,7 +149,7 @@ export default function DialogueDemo(){
  return <section className="brasaDemo">
   <h2>🥐 BrasaPão — Vozes dos personagens</h2>
   <p>Não é narração nem música: cada letra faz um toque bem curto do instrumento real do NPC. Espaços e pontuação ficam silenciosos.</p>
-  <div className="brasaVoiceChips"><span>✨ Glockenspiel · C6 D6 E6</span><span>🎶 Xilofone · G5 A5 C6</span><span>🌿 Marimba · C4 D4 E4</span></div>
+  <button className="primary" type="button" onClick={exportDialogues}>⬇ Exportar diálogos (JSON)</button>\n  <div className="brasaVoiceChips"><span>✨ Glockenspiel · C6 D6 E6</span><span>🎶 Xilofone · G5 A5 C6</span><span>🌿 Marimba · C4 D4 E4</span></div>
   {!ready?<div className="brasaStart"><button className="primary" disabled={busy} onClick={()=>void begin()}>{busy?'Carregando instrumentos…':'▶ Experimentar diálogo'}</button>{error&&<p role="alert">{error}</p>}</div>:
   <><CaixaDialogo key={line} texto={item.text} perfilVoz={item.profile} nomeNPC={item.npc} engine={engine} onComplete={()=>setFinished(true)}/><button className="primary" onClick={next} disabled={!finished}>Próxima fala →</button></>}
   <p className="hint">Samples acústicos do catálogo VSCO 2 Community Edition (CC0). O áudio começa após clicar em Experimentar diálogo.</p>
