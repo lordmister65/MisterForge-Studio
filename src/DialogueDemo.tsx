@@ -1,4 +1,4 @@
-import {exportDialogueZip} from './exportDialogueZip'
+import {exportDialogueZip,exportUnityDialogueBlipsZip} from './exportDialogueZip'
 import {useEffect,useRef,useState} from 'react'
 import {allInstruments,type SampleInstrument} from './vscoCatalog'
 import {loadInstrument} from './instrumentAudio'
@@ -143,6 +143,7 @@ export default function DialogueDemo({onEditSounds,editing=false}:{onEditSounds:
  const [velocidadeMs,setVelocidadeMs]=useState(45)
  const [line,setLine]=useState(0),[finished,setFinished]=useState(false)
  const [zipBusy,setZipBusy]=useState(false),[zipStatus,setZipStatus]=useState('')
+ const [unityBusy,setUnityBusy]=useState(false),[unityStatus,setUnityStatus]=useState('')
  const item=falas[line]
  const editorRef=useRef<HTMLDivElement|null>(null)
  function editSounds(){
@@ -164,6 +165,12 @@ export default function DialogueDemo({onEditSounds,editing=false}:{onEditSounds:
   catch(error){setZipStatus('Falha na exportação: '+(error instanceof Error?error.message:'erro inesperado'))}
   finally{setZipBusy(false)}
  }
+ async function downloadUnity(){
+  setUnityBusy(true);setUnityStatus('Preparando os nove sons para Unity…')
+  try{await exportUnityDialogueBlipsZip(setUnityStatus)}
+  catch(error){setUnityStatus('Falha: '+(error instanceof Error?error.message:'erro inesperado'))}
+  finally{setUnityBusy(false)}
+ }
  function next(){engine.stop();setFinished(false);setLine(i=>(i+1)%falas.length)}
  function edit(patch:Partial<DialogueLine>){engine.stop();setFinished(false);setFalas(current=>current.map((f,i)=>i===line?{...f,...patch}:f))}
  function addLine(){engine.stop();setFinished(false);setFalas(current=>[...current,{npc:'Novo personagem',profile:'xilofone',text:'Olá!'}]);setLine(falas.length)}
@@ -173,6 +180,8 @@ export default function DialogueDemo({onEditSounds,editing=false}:{onEditSounds:
   <p>Não é narração nem música: cada letra faz um toque bem curto do instrumento real do NPC. Espaços e pontuação ficam silenciosos.</p>
   <div className="brasaTopActions"><button className="primary" type="button" onClick={()=>editorRef.current?.scrollIntoView({behavior:"smooth",block:"start"})}>✏️ Editar diálogos no estúdio</button><button className="primary" type="button" disabled={editing} onClick={editSounds}>{editing?"Preparando instrumentos…":"🎹 Editar sons no estúdio"}</button></div>
   <p className="hint">Editar sons abre as nove notas dos instrumentos na linha do tempo musical. Alterações nessa linha do tempo não modificam automaticamente os blips do ZIP; para exportar um perfil modificado, será necessária uma integração adicional.</p>
+  <button className="primary" type="button" disabled={unityBusy} onClick={()=>void downloadUnity()}>{unityBusy?'Preparando sons para Unity…':'⬇ Exportar sons para Unity (ZIP sem falas)'}</button>
+  {unityStatus&&<p role="status">{unityStatus}</p>}
   <button className="primary" type="button" onClick={()=>exportDialogues(falas,velocidadeMs)}>⬇ Exportar diálogos (JSON)</button>
   <button className="primary" type="button" disabled={zipBusy} onClick={()=>void downloadZip()}>{zipBusy?'Preparando ZIP…':'⬇ Exportar para jogo (ZIP completo)'}</button>
   {zipStatus&&<p role="status">{zipStatus}</p>}
