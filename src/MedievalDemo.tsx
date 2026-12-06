@@ -9,7 +9,7 @@ type Song=LibrarySong
 type Loaded={midi:number;buffer:AudioBuffer}
 const songs:Song[]=[
  {id:'brasa',title:BRASA_TITLE,type:'Cozy Game / Padaria',subtitle:'O som aconchegante da primeira fornada do dia',description:'Melodia alegre de padaria e gestão. As notas enviadas foram preservadas e reaproveitadas em um arranjo estendido, com pequenas variações de intensidade ao longo das repetições.',emoji:'🥐',bpm:BRASA_BPM,duration:BRASA_DURATION,instruments:BRASA_INSTRUMENTS,score:BRASA_SCORE,sections:BRASA_SECTIONS},
- {id:'brasa-dynamic',title:BRASA_DYNAMIC_TITLE,type:'Cozy Game / Padaria em movimento',subtitle:'Uma fornada mais animada, com quatro partes diferentes',description:'Composição original em Dó maior: marimba e piano, depois flauta com pizzicato, um desenvolvimento com glockenspiel e percussão, e uma ponte tranquila. Sem repetição de frases nos 28 compassos.',emoji:'🥖',bpm:BRASA_DYNAMIC_BPM,duration:BRASA_DYNAMIC_DURATION,instruments:BRASA_DYNAMIC_INSTRUMENTS,score:BRASA_DYNAMIC_SCORE,sections:BRASA_DYNAMIC_SECTIONS},
+ {id:'brasa-dynamic',title:BRASA_DYNAMIC_TITLE,type:'Cozy Game / Padaria em movimento',subtitle:'Uma nova trilha alegre, com todos os instrumentos no mesmo pulso',description:'Nova composição em Dó maior, 124 BPM: marimba e piano começam juntos; flauta e violino pizzicato assumem um segundo tema; glockenspiel e percussão deixam a padaria animada, com ponte suave de encerramento.',emoji:'🥖',bpm:BRASA_DYNAMIC_BPM,duration:BRASA_DYNAMIC_DURATION,instruments:BRASA_DYNAMIC_INSTRUMENTS,score:BRASA_DYNAMIC_SCORE,sections:BRASA_DYNAMIC_SECTIONS},
 ]
 const notes:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
 const icons:Record<string,string>={'Harpa':'🪕','Flauta':'🪈','Violino solo':'🎻','Violoncelo':'🎻','Violoncelo pizzicato':'🎻','Flauta curta':'🪈','Violinos em conjunto':'🎻','Contrabaixo pizzicato':'🎻','Trompa':'📯','Glockenspiel':'🔔','Piano vertical':'🎹','Marimba':'🎼','Violino pizzicato':'🎻','Pandeiro':'🥁','Claves':'🥁','Triângulo':'🔔'}
@@ -171,7 +171,7 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   if(!ctx||!playRef.current)return
   const now=Math.max(0,ctx.currentTime-transport.current)
   if(now>=current.duration+.3){stop(false);setMessage('Fim da música. Clique para ouvir novamente.');return}
-  const ahead=Math.min(current.duration,now+1.5)
+  const ahead=Math.min(current.duration,now+2.5)
   while(nextRef.current<current.score.length&&current.score[nextRef.current].start<=ahead){
    const n=current.score[nextRef.current++]
    const when=transport.current+n.start
@@ -205,7 +205,7 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   if(nextRef.current<0)nextRef.current=current.score.length
   playRef.current=true;setPlaying(true)
   setMessage('Reproduzindo '+current.title)
-  timer.current=setInterval(tick,90)
+  timer.current=setInterval(tick,50)
   tick()
  }
  function seek(at:number){
