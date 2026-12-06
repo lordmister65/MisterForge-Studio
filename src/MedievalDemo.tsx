@@ -124,24 +124,47 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   src.buffer=chosen.buffer
   src.playbackRate.value=inst?.kind==='percussion'?1:Math.pow(2,(note.midi-chosen.midi)/12)
   const rate=src.playbackRate.value
-  const rawDuration=chosen.buffer.duration/rate
-  const natural=note.duration??(
-   note.instrument==='Violoncelo'?2.55:note.instrument==='Trompa'?1.7:
-   note.instrument==='Harpa'?1.35:note.instrument==='Glockenspiel'?1.1:
-   note.instrument==='Contrabaixo pizzicato'?.9:1.05)
-  const length=Math.max(.05,Math.min(rawDuration,natural))
-  const attack=Math.min(note.instrument==='Flauta'?.06:note.instrument==='Violino solo'?.09:.012,length*.27)
+  const sampleDuration=chosen.buffer.duration/rate
+  const isPercussion=inst?.kind==='percussion'
+  const isSustained=!isPercussion&&/Flauta|Violino solo|Violoncelo|Trompa|Violinos em conjunto/.test(note.instrument)
+  const isChord=note.instrument==='Piano vertical'
+  const isPluck=/pizzicato|Marimba|Glockenspiel|Harpa/.test(note.instrument)
+  // Find the next distinct onset in this part, leaving a small legato overlap.
+  const next=current.score.find(n=>n.instrument===note.instrument&&n.start>note.start+.001)
+  const untilNext=next?Math.max(.12,next.start-note.start+.055):null
+  const written=note.duration??(isSustained?1.1:isChord?.9:isPluck?.48:.32)
+  const phraseLength=(isSustained||isChord)&&untilNext!==null?Math.max(written,Math.min(untilNext,isChord?1.7:2.6)):written
+  const target=Math.max(.08,phraseLength)
+  // Only continuously playable samples may loop. Percussion and plucks decay naturally.
+  const canLoop=isSustained&&!isPercussion&&sampleDuration>.5
+  if(canLoop){
+   const sampleLength=chosen.buffer.duration
+   const loopStart=Math.min(sampleLength*.25,.24*rate)
+   const loopEnd=Math.min(sampleLength*.88,sampleLength-.06*rate)
+   if(loopEnd>loopStart+.12*rate){src.loop=true;src.loopStart=loopStart;src.loopEnd=loopEnd}
+  }
+  const length=src.loop?target:Math.min(target,sampleDuration)
+  const release=isSustained?.16:isChord?.24:isPluck?.13:.075
+  const attack=isSustained?.045:isChord?.015:.008
+  const attackTime=Math.min(attack,length*.23)
+  const releaseTime=Math.min(release,length*.38)
   const end=at+length
   const peak=note.gain*volumeRef.current*.7
   g.gain.setValueAtTime(0,at)
-  g.gain.linearRampToValueAtTime(peak,at+attack)
-  g.gain.setValueAtTime(peak,Math.max(at+attack,end-.16))
+  g.gain.linearRampToValueAtTime(peak,at+attackTime)
+  if(isSustained&&length>.45){
+   const decayTime=Math.min(.15,length*.24)
+   g.gain.linearRampToValueAtTime(peak*.88,at+attackTime+decayTime)
+   g.gain.setValueAtTime(peak*.88,Math.max(at+attackTime+decayTime,end-releaseTime))
+  }else{
+   g.gain.setValueAtTime(peak,Math.max(at+attackTime,end-releaseTime))
+  }
   g.gain.linearRampToValueAtTime(0,end)
   src.connect(g);g.connect(ctx.destination)
   sources.current.add(src)
   src.onended=()=>{sources.current.delete(src);src.disconnect();g.disconnect()}
   src.start(at)
-  src.stop(end+.015)
+  src.stop(end+.02)
  }
  function tick(){
   const ctx=audioRef.current,current=songRef.current
