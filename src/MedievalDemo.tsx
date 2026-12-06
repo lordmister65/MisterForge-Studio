@@ -131,11 +131,10 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   const isSustained=!isPercussion&&/Flauta|Violino solo|Violoncelo|Trompa|Violinos em conjunto/.test(note.instrument)
   const isChord=note.instrument==='Piano vertical'
   const isPluck=/pizzicato|Marimba|Glockenspiel|Harpa/.test(note.instrument)
-  // Find the next distinct onset in this part, leaving a small legato overlap.
-  const next=current.score.find(n=>n.instrument===note.instrument&&n.start>note.start+.001)
-  const untilNext=next?Math.max(.12,next.start-note.start+.055):null
+  // Respect the precomposed absolute note duration. Avoid scanning the entire score
+  // per note: long compositions would otherwise stall the audio scheduler.
   const written=note.duration??(isSustained?1.1:isChord?.9:isPluck?.48:.32)
-  const phraseLength=(isSustained||isChord)&&untilNext!==null?Math.max(written,Math.min(untilNext,isChord?1.7:2.6)):written
+  const phraseLength=written+(isSustained?.055:isChord?.035:0)
   const target=Math.max(.08,phraseLength)
   // Only continuously playable samples may loop. Percussion and plucks decay naturally.
   const canLoop=isSustained&&!isPercussion&&sampleDuration>.5
