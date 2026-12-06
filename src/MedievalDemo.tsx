@@ -4,7 +4,7 @@ import {BRASA_TITLE,BRASA_BPM,BRASA_DURATION,BRASA_INSTRUMENTS,BRASA_SCORE,BRASA
 import {BRASA_DYNAMIC_TITLE,BRASA_DYNAMIC_BPM,BRASA_DYNAMIC_DURATION,BRASA_DYNAMIC_INSTRUMENTS,BRASA_DYNAMIC_SCORE,BRASA_DYNAMIC_SECTIONS} from './brasaDynamicScore'
 import type {LibrarySong} from './scoreEditor'
 
-type SongNote=ScoreNote & {duration?:number}
+type SongNote=LibrarySong['score'][number]
 type Song=LibrarySong
 type Loaded={midi:number;buffer:AudioBuffer}
 const songs:Song[]=[
