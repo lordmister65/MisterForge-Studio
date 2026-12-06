@@ -8,11 +8,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 0,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -40,11 +40,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 0.3629,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -56,19 +56,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 0.6048,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 0.8468,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -104,19 +104,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 1.2097,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D5",
     "inicio_segundos": 1.4516,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -128,11 +128,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "C5",
     "inicio_segundos": 1.6935,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -144,11 +144,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "C5",
     "inicio_segundos": 1.9355,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -176,19 +176,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 2.1774,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 2.4194,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -200,11 +200,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "B5",
     "inicio_segundos": 2.7823,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -240,11 +240,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 3.0242,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -256,11 +256,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 3.3871,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -272,11 +272,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 3.629,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -288,11 +288,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 3.871,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -320,19 +320,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 4.1129,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 4.3548,
-    "duracao_segundos": 0.4839,
-    "volume": 0.38,
+    "duracao_segundos": 0.5489,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -352,11 +352,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 4.8387,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -384,19 +384,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 5.0806,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 5.3226,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -408,11 +408,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "C6",
     "inicio_segundos": 5.5645,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -424,11 +424,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "B5",
     "inicio_segundos": 5.8065,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -456,11 +456,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 6.1694,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -472,11 +472,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 6.4113,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -488,11 +488,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D5",
     "inicio_segundos": 6.7742,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -520,11 +520,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 7.0161,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -536,11 +536,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 7.2581,
-    "duracao_segundos": 0.4839,
-    "volume": 0.38,
+    "duracao_segundos": 0.5489,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -560,11 +560,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 7.7419,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -592,19 +592,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 7.9839,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D5",
     "inicio_segundos": 8.2258,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -616,11 +616,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 8.4677,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -632,11 +632,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 8.7097,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -664,11 +664,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 9.0726,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -680,11 +680,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 9.3145,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -696,11 +696,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 9.6774,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -728,11 +728,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "C6",
     "inicio_segundos": 10.0403,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -744,19 +744,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 10.2823,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 10.5242,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -792,11 +792,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 10.8871,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -808,11 +808,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "E5",
     "inicio_segundos": 11.129,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -824,11 +824,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 11.371,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -840,11 +840,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 11.6129,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -872,19 +872,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 11.8548,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "C6",
     "inicio_segundos": 12.0968,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -896,11 +896,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 12.4597,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -936,19 +936,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "F5",
     "inicio_segundos": 12.7016,
-    "duracao_segundos": 0.3629,
-    "volume": 0.38,
+    "duracao_segundos": 0.4279,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D5",
     "inicio_segundos": 13.0645,
-    "duracao_segundos": 0.4839,
-    "volume": 0.38,
+    "duracao_segundos": 0.5489,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -968,11 +968,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 13.5484,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -1000,19 +1000,19 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "B5",
     "inicio_segundos": 13.7903,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D6",
     "inicio_segundos": 14.0323,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -1024,11 +1024,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "B5",
     "inicio_segundos": 14.2742,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -1040,11 +1040,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "A5",
     "inicio_segundos": 14.5161,
-    "duracao_segundos": 0.4839,
-    "volume": 0.38,
+    "duracao_segundos": 0.5489,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -1080,11 +1080,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "G5",
     "inicio_segundos": 15,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
@@ -1096,11 +1096,11 @@
     "secao": "A — Manhã dourada"
   },
   {
-    "instrumento": "Marimba",
+    "instrumento": "Flauta",
     "nota": "D5",
     "inicio_segundos": 15.2419,
-    "duracao_segundos": 0.2419,
-    "volume": 0.38,
+    "duracao_segundos": 0.3069,
+    "volume": 0.3496,
     "secao": "A — Manhã dourada"
   },
   {
