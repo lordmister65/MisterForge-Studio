@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {allInstruments,VSCO_BASE} from './vscoCatalog'
 import {BRASA_TITLE,BRASA_BPM,BRASA_DURATION,BRASA_INSTRUMENTS,BRASA_SCORE,BRASA_SECTIONS} from './brasaScore'
 import {BRASA_DYNAMIC_TITLE,BRASA_DYNAMIC_BPM,BRASA_DYNAMIC_DURATION,BRASA_DYNAMIC_INSTRUMENTS,BRASA_DYNAMIC_SCORE,BRASA_DYNAMIC_SECTIONS} from './brasaDynamicScore'
+import {BRASA_LONG_TITLE,BRASA_LONG_BPM,BRASA_LONG_DURATION,BRASA_LONG_INSTRUMENTS,BRASA_LONG_SCORE,BRASA_LONG_SECTIONS} from './brasaLongScore'
 import type {LibrarySong} from './scoreEditor'
 
 type SongNote=LibrarySong['score'][number]
@@ -10,6 +11,7 @@ type Loaded={midi:number;buffer:AudioBuffer}
 const songs:Song[]=[
  {id:'brasa',title:BRASA_TITLE,type:'Cozy Game / Padaria',subtitle:'O som aconchegante da primeira fornada do dia',description:'Melodia alegre de padaria e gestão. As notas enviadas foram preservadas e reaproveitadas em um arranjo estendido, com pequenas variações de intensidade ao longo das repetições.',emoji:'🥐',bpm:BRASA_BPM,duration:BRASA_DURATION,instruments:BRASA_INSTRUMENTS,score:BRASA_SCORE,sections:BRASA_SECTIONS},
  {id:'brasa-dynamic',title:BRASA_DYNAMIC_TITLE,type:'Cozy Game / Padaria em movimento',subtitle:'Uma nova trilha alegre, com todos os instrumentos no mesmo pulso',description:'Nova composição em Dó maior, 124 BPM: marimba e piano começam juntos; flauta e violino pizzicato assumem um segundo tema; glockenspiel e percussão deixam a padaria animada, com ponte suave de encerramento.',emoji:'🥖',bpm:BRASA_DYNAMIC_BPM,duration:BRASA_DYNAMIC_DURATION,instruments:BRASA_DYNAMIC_INSTRUMENTS,score:BRASA_DYNAMIC_SCORE,sections:BRASA_DYNAMIC_SECTIONS},
+ {id:'brasa-long',title:BRASA_LONG_TITLE,type:'Cozy Game / Um dia na padaria (20 minutos)',subtitle:'Uma jornada longa, com começo alegre, desenvolvimento e final suave',description:'Trilha estendida em 12 capítulos: começa com Flauta e Piano, cresce até o movimento da padaria, depois retorna aos temas acolhedores e encerra delicadamente, com resolução final.',emoji:'☕',bpm:BRASA_LONG_BPM,duration:BRASA_LONG_DURATION,instruments:BRASA_LONG_INSTRUMENTS,score:BRASA_LONG_SCORE,sections:BRASA_LONG_SECTIONS},
 ]
 const notes:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
 const icons:Record<string,string>={'Harpa':'🪕','Flauta':'🪈','Violino solo':'🎻','Violoncelo':'🎻','Violoncelo pizzicato':'🎻','Flauta curta':'🪈','Violinos em conjunto':'🎻','Contrabaixo pizzicato':'🎻','Trompa':'📯','Glockenspiel':'🔔','Piano vertical':'🎹','Marimba':'🎼','Violino pizzicato':'🎻','Pandeiro':'🥁','Claves':'🥁','Triângulo':'🔔'}
@@ -240,7 +242,7 @@ export default function MedievalDemo({onEdit,editing,editProgress}:{onEdit:(song
   </div>
   <div className="medievalColumns">
    <div><h3>Partes da composição</h3><div className="medievalChapters">{song.sections.map((part,i)=><button key={part.name} className={position>=part.at&&position<(song.sections[i+1]?.at??song.duration)?'active':''} onClick={()=>seek(part.at)}><span className="medievalChapterNumber">{String(i+1).padStart(2,'0')}</span><span><strong>{part.name}</strong><small>{part.description}</small></span><em>{clock(part.at)}</em></button>)}</div></div>
-   <div><h3>Instrumentos utilizados</h3><div className="medievalInstrumentList">{song.instruments.map(name=><div key={name}><span>{icons[name]??'♪'}</span><strong>{name}</strong></div>)}</div><p className="medievalFootnote">{song.id==='brasa'?'A sequência de 19 segundos fornecida foi estendida por repetições com variações de volume.':'Composição original do MisterForge FX em oito capítulos.'} Sons da coleção VSCO 2 CE (CC0).</p></div>
+   <div><h3>Instrumentos utilizados</h3><div className="medievalInstrumentList">{song.instruments.map(name=><div key={name}><span>{icons[name]??'♪'}</span><strong>{name}</strong></div>)}</div><p className="medievalFootnote">{song.id==='brasa'?'A sequência original foi estendida por variações de intensidade.':song.id==='brasa-long'?'Jornada de 20 minutos em 12 capítulos, com final suave.':'Composição original em quatro seções.'} Sons da coleção VSCO 2 CE (CC0).</p></div>
   </div>
  </section>
 }
