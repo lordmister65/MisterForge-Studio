@@ -108,3 +108,34 @@ Os inícios, durações, volumes e notas foram transcritos da nova partitura rec
 A composição possui oito partes: Intro – Abertura da Taverna; Tema A – Chegada do Aventureiro; Tema B – O Calor do Forno; Desenvolvimento – A Fornada; Clímax – Cheia a Taverna; Transição – Calmaria; Encerramento do Loop – O Convite; Finalização – Pronto para Jogar.
 
 Na **Biblioteca de músicas**, é possível ouvir ou clicar em **Editar esta música no estúdio** para abrir todas as notas e ajustar o arranjo. Esta versão ainda não realiza repetição automática nem garante emenda contínua; o resultado sonoro depende dos WAVs da VSCO e precisa ser testado no navegador.
+
+
+
+## Licenciamento
+
+O **MisterForge Studio** é um projeto de código aberto (*open source*).
+
+### Código-fonte — GNU AGPL v3.0
+
+O código-fonte original do MisterForge Studio é disponibilizado sob a licença **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+É permitido usar, estudar, modificar e redistribuir o código, respeitando os termos dessa licença, incluindo as obrigações de disponibilização do código-fonte correspondente quando aplicáveis.
+
+Consulte o arquivo [LICENSE](LICENSE) para conhecer os termos completos.
+
+### Instrumentos musicais — CC0 1.0
+
+As gravações dos instrumentos utilizadas pelo aplicativo são provenientes da **VSCO 2 Community Edition**, disponibilizada sob a licença **Creative Commons CC0 1.0 Universal**.
+
+Essas gravações podem ser utilizadas, modificadas e distribuídas, inclusive para fins comerciais, conforme a licença CC0.
+
+A licença AGPL v3.0 do código-fonte do MisterForge Studio não altera a licença original dessas gravações.
+
+**Créditos:** Versilian Studios e colaboradores da VSCO 2 Community Edition.
+
+- [Biblioteca original VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+- [Licença CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+### Músicas criadas pelos usuários
+
+As músicas criadas ou exportadas no MisterForge Studio não ficam automaticamente sujeitas à AGPL v3.0 apenas por utilizarem o aplicativo. Os direitos sobre cada composição dependem de sua autoria e de eventuais materiais de terceiros utilizados.
