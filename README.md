@@ -1,4 +1,4 @@
-# MisterForge FX — Criador de músicas com instrumentos reais
+# Estúdio musical open source para criar trilhas e efeitos sonoros com instrumentos reais, edição multifaixa e exportação WAV.
 
 O **MisterForge FX** é um criador de músicas gratuito no navegador. Agora o foco é tocar notas de instrumentos reais e organizar uma composição na linha do tempo, sem gravação pelo microfone nem importação de áudios.
 
